@@ -680,7 +680,7 @@ var BRAND=(function(){
   if(/callup/.test(location.hostname) || /[?&]brand=callup/.test(location.search)) return "callup";
   return "diari";
 })();
-APK_URL=APK_URL.replace("diari.apk", BRAND==="callup"?"callup.apk":"diari.apk");
+APK_URL=APK_URL.replace("diari.apk", BRAND==="callup"?"callup.apk":(/diari-team/.test(location.hostname)?"diari-team.apk":"diari.apk"));
 var BRAND_NAME = BRAND==="callup" ? "콜업" : "다이아리";
 setBrand();
 if(ON_WEB){ $("btnBack").style.display="block"; $("btnBack").onclick=function(){ location.href="./"; }; $("btnBack").setAttribute("aria-label", BRAND_NAME+"(으)로 돌아가기"); }
