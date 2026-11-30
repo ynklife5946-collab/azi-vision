@@ -135,6 +135,26 @@ body.dark .seg button.on, body.dark .btn.main{color:#1E2740;}
 .guide{margin:0; padding:0; list-style:none; counter-reset:g;}
 .guide li{counter-increment:g; padding:3px 0 3px 26px; position:relative; font-size:14px;}
 .guide li:before{content:counter(g); position:absolute; left:0; top:5px; width:18px; height:18px; border-radius:5px; background:var(--sand); font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+/* 넘기며 나누기 */
+.sortbar{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); background:var(--sand);}
+.sortbar span{font-size:13.5px;}
+.sortbar .btn{height:38px; font-size:14px;}
+.tag.auto{background:transparent; color:var(--faint); padding:0; margin-left:4px; font-weight:600;}
+.deck{position:relative; height:270px; margin:6px 0 14px; touch-action:none;}
+.card2{position:absolute; inset:0; border:1px solid var(--line); border-radius:18px; background:var(--card); padding:20px 18px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 6px 20px rgba(30,40,70,.08); transition:transform .25s, opacity .25s;}
+.card2 .nm{font-size:24px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.card2 .ph{color:var(--sub); font-size:14px; margin-top:2px;}
+.card2 .kv{margin-top:10px;}
+.card2 .hint{position:absolute; top:16px; padding:4px 10px; border-radius:8px; font-weight:800; font-size:14px; opacity:0; transition:opacity .1s;}
+.card2 .hint.r{right:16px; background:var(--green); color:#fff;}
+.card2 .hint.l{left:16px; background:var(--gold); color:#fff;}
+.card2 .hint.u{left:50%; transform:translateX(-50%); background:var(--faint); color:#fff;}
+.pick3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+.pick3 .btn{height:50px;}
+.prog{height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin:2px 0 12px;}
+.prog i{display:block; height:100%; background:var(--green); transition:width .3s;}
+.sortfoot{display:flex; justify-content:space-between; margin-top:12px; font-size:14px;}
+.sortfoot button{color:var(--sub); font-weight:600; padding:6px 0;}
 .toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:.25s; z-index:40; white-space:nowrap;}
 .toast.on{opacity:1; transform:translate(-50%,0);}
 
@@ -250,6 +270,12 @@ body.diari .sheet{border-radius:22px 22px 0 0;}
   <h4>예시 화면</h4>
   <div class="seg" id="segEx"></div>
 
+  <h4>이름에 이 말이 있으면 고객으로 보기</h4>
+  <div class="field-row"><input class="field" id="kwCust" placeholder="쉼표로 나눠 넣어 주세요"><button class="btn soft" id="kwCustSave">저장</button></div>
+
+  <h4>이름에 이 말이 있으면 빼고 보기</h4>
+  <div class="field-row"><input class="field" id="kwSkip" placeholder="쉼표로 나눠 넣어 주세요"><button class="btn soft" id="kwSkipSave">저장</button></div>
+
   <h4>녹음 폴더 직접 넣기</h4>
   <div class="field-row"><input class="field" id="folderKey" placeholder="폴더 이름 일부 (보통은 비워 두세요)"><button class="btn soft" id="folderSave">저장</button></div>
 
@@ -265,6 +291,17 @@ body.diari .sheet{border-radius:22px 22px 0 0;}
   <p class="lead">세 가지만 켜 두면 끝이에요.<br>한 번만 하면 돼요.</p>
   <ol class="steps" id="steps"></ol>
   <div class="btns"><button class="btn soft" id="stLater">나중에 할게요</button><button class="btn main" id="stDone">다 했어요</button></div>
+</div>
+
+<!-- 넘기며 나누기 -->
+<div class="sheet" id="shSort">
+  <div class="grab"></div>
+  <h2>넘기며 나누기</h2>
+  <p class="lead">통화 많은 사람부터 보여 드려요.<br>오른쪽은 고객, 왼쪽은 가족·지인, 위로 밀면 빼고 봐요.</p>
+  <div class="prog"><i id="sortProg"></i></div>
+  <div class="deck" id="deck"></div>
+  <div class="pick3"><button class="btn soft" data-k="friend">가족·지인</button><button class="btn soft" data-k="skip">빼고 보기</button><button class="btn main" data-k="customer">고객</button></div>
+  <div class="sortfoot"><button id="sortUndo">되돌리기</button><button id="sortSkip">나중에 볼게요</button></div>
 </div>
 
 <!-- 나가기 -->
@@ -310,11 +347,11 @@ function josa(w,a,b){ var c=w.charCodeAt(w.length-1); if(c<0xAC00||c>0xD7A3) ret
 function exampleCalls(){
   var now=Date.now(), list=[], id=0;
   var people=[["김미영",[0,2,6,13],[372,240,610,185]],["박성호",[1,8],[95,410]],["이수진",[0,3,9,16,24],[520,330,140,260,700]],
-    ["최현우",[27,40],[300,220]],["정다은",[33],[180]],["010-2384-5521",[4],[42]],["엄마",[0,1,3,5],[600,240,300,900]],["한지민",[2,5],[260,330]]];
+    ["최현우",[27,40],[300,220]],["정다은 고객",[33],[180]],["국민건강보험공단",[5],[386]],["010-2384-5521",[4],[42]],["엄마",[0,1,3,5],[600,240,300,900]],["한지민",[2,5],[260,330]]];
   people.forEach(function(p){ p[1].forEach(function(d,i){ list.push({id:"ex"+(id++),name:p[0],ts:now-d*DAY-(i*37+60)*60000,sec:p[2][i],number:/^[0-9-]+$/.test(p[0])}); }); });
   return list;
 }
-var exampleFlags={"김미영":"customer","박성호":"customer","이수진":"customer","최현우":"customer","정다은":"customer","엄마":"skip","한지민":"friend"};
+var exampleFlags={"김미영":"customer","박성호":"customer","이수진":"customer","최현우":"customer","엄마":"skip","한지민":"friend"};
 
 /* ---------- 상태 ---------- */
 var S={calls:[],flags:{},state:{},example:false};
@@ -328,7 +365,19 @@ function load(){
 }
 function minSec(){ var v=parseInt(pref("minSec","30"),10); return isNaN(v)?30:v; }
 function coldDays(){ var v=parseInt(pref("coldDays","21"),10); return isNaN(v)?21:v; }
-function kind(name){ return S.flags[name]||""; }
+var KW_CUST_DEF="고객, 계약, VIP, 고), (고), 피보험";
+var KW_SKIP_DEF="고객센터, 콜센터, 상담센터, 대표번호, 공단, 은행, 카드, 캐피탈, 병원, 의원, 치과, 한의원, 약국, 택배, 배달, 주민센터, 구청, 시청, 군청, 세무서, 법원, 경찰";
+function kwList(k,d){ return String(pref(k,d)).split(",").map(function(x){return x.trim().toLowerCase();}).filter(Boolean); }
+var KWC=[], KWS=[];
+function loadKw(){ KWC=kwList("kwCust",KW_CUST_DEF); KWS=kwList("kwSkip",KW_SKIP_DEF); }
+function autoKind(name){
+  var n=String(name).toLowerCase();
+  for(var i=0;i<KWS.length;i++) if(n.indexOf(KWS[i])>=0) return "skip";   // 고객센터처럼 둘 다 걸리면 빼기가 먼저
+  for(var j=0;j<KWC.length;j++) if(n.indexOf(KWC[j])>=0) return "customer";
+  return "";
+}
+function kind(name){ var f=S.flags[name]; if(f==="none") return ""; return f || autoKind(name); }
+function isAuto(name){ return !S.flags[name] && !!autoKind(name); }
 
 function groups(){
   var m={}, ms=minSec();
@@ -343,7 +392,7 @@ function groups(){
 
 /* ---------- 그리기 ---------- */
 function render(){
-  load();
+  load(); loadKw();
   var dark = applyTheme();
   try{ N.setDark(dark); }catch(e){}
   document.body.classList.toggle("big", pref("font","normal")==="big");
@@ -367,7 +416,7 @@ function render(){
   var todayCu=0, weekAll=0;
   S.calls.forEach(function(c){ if(c.sec<minSec()) return; if(c.ts>=today && kind(c.name)==="customer") todayCu++; if(c.ts>=today-6*DAY) weekAll++; });
   var cold=gs.filter(function(g){ return kind(g.name)==="customer" && (Date.now()-g.last)>cd*DAY; });
-  var fresh=gs.filter(function(g){ return !kind(g.name); });
+  var fresh=sortQueue(gs);
 
   $("stats").innerHTML=
     '<div class="stat"><span>오늘 고객 통화</span><b class="num">'+todayCu+'<i>건</i></b></div>'+
@@ -379,18 +428,75 @@ function render(){
   $("cCold").textContent=cold.length+"명";
   $("listCold").innerHTML = cold.length ? cold.map(row).join("") : '<div class="empty">'+cd+'일 넘게 연락 안 한 고객이 없어요.<br>잘하고 계세요.</div>';
   $("cNew").textContent=fresh.length+"명";
-  $("listNew").innerHTML = fresh.length ? fresh.map(row).join("") : '<div class="empty">모두 나눴어요.</div>';
+  $("listNew").innerHTML = fresh.length ? '<div class="sortbar"><span>통화 많은 사람부터<br>밀어서 빠르게 나눠요.</span><button class="btn main" id="sortGo">넘기며 나누기</button></div>'+fresh.slice(0,200).map(row).join("") : '<div class="empty">모두 나눴어요.</div>';
+  if($("sortGo")) $("sortGo").onclick=startSort;
   $("cAll").textContent=gs.length+"명";
   $("listAll").innerHTML = gs.length ? gs.map(row).join("") : '<div class="empty">아직 기록된 통화가 없어요.<br>전화를 한 통 해 보세요.</div>';
   Array.prototype.forEach.call(document.querySelectorAll(".person"),function(b){ b.onclick=function(){ openPerson(b.getAttribute("data-n")); }; });
   if(isOpen("shSet")) fillSettings();
 }
 function row(g){
-  var k=kind(g.name), tag = k==="customer"?'<span class="tag cu">고객</span>':k==="friend"?'<span class="tag fr">지인</span>':k==="skip"?'':'<span class="tag nw">새 사람</span>';
+  var k=kind(g.name), tag = k==="customer"?'<span class="tag cu">고객</span>':k==="friend"?'<span class="tag fr">지인</span>':k==="skip"?'<span class="tag auto">빼고 봄</span>':'<span class="tag nw">새 사람</span>';
+  if(isAuto(g.name) && k==="customer") tag+='<span class="tag auto">자동</span>';
   var late = k==="customer" && (Date.now()-g.last)>coldDays()*DAY;
   return '<button class="person" data-n="'+esc(g.name)+'"><span class="n">'+esc(g.name)+tag+'</span><span class="r num">'+g.calls.length+'번</span>'+
     '<span class="s'+(late?' late':'')+'">마지막 연락 '+ago(g.last)+'</span><span class="t num">'+dur(g.total)+'</span></button>';
 }
+function sortQueue(gs){
+  return gs.filter(function(g){ return !kind(g.name); }).sort(function(a,b){
+    var an=/^[0-9+\-\s()]+$/.test(a.name)?1:0, bn=/^[0-9+\-\s()]+$/.test(b.name)?1:0;
+    if(an!==bn) return an-bn;
+    return b.calls.length-a.calls.length || b.total-a.total;
+  });
+}
+
+/* ---------- 넘기며 나누기 ---------- */
+var SQ={list:[],i:0,hist:[],total:0};
+function startSort(){
+  SQ.list=sortQueue(groups()); SQ.i=0; SQ.hist=[]; SQ.total=SQ.list.length;
+  openSheet("shSort"); drawCard();
+}
+function drawCard(){
+  var deck=$("deck");
+  $("sortProg").style.width=(SQ.total? Math.round(SQ.i/SQ.total*100):100)+"%";
+  if(SQ.i>=SQ.list.length){
+    deck.innerHTML='<div class="card2" style="justify-content:center;text-align:center"><div><div class="nm" style="white-space:normal">다 나눴어요.</div><div class="ph">이제 고객 통화만 따로 세어 드려요.</div></div></div>';
+    return;
+  }
+  var g=SQ.list[SQ.i], ph=(g.calls[0]&&g.calls[0].phone)||"";
+  deck.innerHTML='<div class="card2" id="card2"><span class="hint r">고객</span><span class="hint l">가족·지인</span><span class="hint u">빼고 보기</span>'+
+    '<div><div class="nm">'+esc(g.name)+'</div><div class="ph num">'+(ph?esc(ph)+' · ':'')+(SQ.i+1)+' / '+SQ.total+'</div></div>'+
+    '<div class="kv"><div><span>통화</span><b class="num">'+g.calls.length+'번</b></div><div><span>모두</span><b class="num">'+dur(g.total)+'</b></div><div><span>마지막</span><b class="num">'+ago(g.last)+'</b></div></div></div>';
+  bindSwipe($("card2"));
+}
+function decide(k){
+  if(SQ.i>=SQ.list.length) return;
+  var g=SQ.list[SQ.i];
+  SQ.hist.push(g.name);
+  if(!S.example) N.setFlag(g.name,k); else exampleFlags[g.name]=k;
+  S.flags[g.name]=k;
+  var c=$("card2");
+  if(c){ c.style.transform = k==="customer"?"translateX(120%) rotate(8deg)":k==="friend"?"translateX(-120%) rotate(-8deg)":"translateY(-120%)"; c.style.opacity="0"; }
+  SQ.i++; setTimeout(drawCard,180);
+}
+function bindSwipe(el){
+  var x0=0,y0=0,dx=0,dy=0,on=false;
+  function hint(){ var h=el.querySelectorAll(".hint"); h[0].style.opacity=Math.max(0,Math.min(1,dx/90)); h[1].style.opacity=Math.max(0,Math.min(1,-dx/90)); h[2].style.opacity=Math.max(0,Math.min(1,-dy/90)*(Math.abs(dx)<40?1:0)); }
+  el.addEventListener("pointerdown",function(e){ on=true; x0=e.clientX; y0=e.clientY; dx=dy=0; el.style.transition="none"; el.setPointerCapture(e.pointerId); });
+  el.addEventListener("pointermove",function(e){ if(!on) return; dx=e.clientX-x0; dy=e.clientY-y0; el.style.transform="translate("+dx+"px,"+Math.min(dy,0)+"px) rotate("+(dx/20)+"deg)"; hint(); });
+  function end(){ if(!on) return; on=false; el.style.transition="";
+    if(dx>90) decide("customer"); else if(dx<-90) decide("friend"); else if(dy<-90 && Math.abs(dx)<60) decide("skip");
+    else { el.style.transform=""; dx=dy=0; hint(); } }
+  el.addEventListener("pointerup",end); el.addEventListener("pointercancel",end);
+}
+Array.prototype.forEach.call(document.querySelectorAll("#shSort .pick3 button"),function(b){ b.onclick=function(){ decide(b.getAttribute("data-k")); }; });
+$("sortUndo").onclick=function(){
+  var n=SQ.hist.pop(); if(n===undefined){ toast("되돌릴 게 없어요."); return; }
+  if(!S.example) N.setFlag(n,""); else delete exampleFlags[n];
+  delete S.flags[n]; SQ.i=Math.max(0,SQ.i-1); drawCard();
+};
+$("sortSkip").onclick=function(){ closeTop(); };
+
 function drawBars(){
   var today=startOfDay(Date.now()), days=[], max=1, ms=minSec(), sum=0;
   for(var i=6;i>=0;i--) days.push({t:today-i*DAY,all:0,cu:0});
@@ -425,10 +531,10 @@ function openPerson(name){
     if(b.getAttribute("data-k")===k) b.classList.add("on");
     if(b.getAttribute("data-k")==="skip") b.classList.add("skip");
     b.onclick=function(){
-      var nk = b.classList.contains("on") ? "" : b.getAttribute("data-k");
+      var nk = b.classList.contains("on") ? (autoKind(name) ? "none" : "") : b.getAttribute("data-k");
       if(!S.example){ N.setFlag(name,nk); }
       else { if(nk) exampleFlags[name]=nk; else delete exampleFlags[name]; }
-      Array.prototype.forEach.call($("segKind").children,function(x){ x.classList.toggle("on", x===b && !!nk); });
+      S.flags[name]=nk; Array.prototype.forEach.call($("segKind").children,function(x){ x.classList.toggle("on", x===b && !!nk && nk!=="none"); });
       toast(nk==="customer"?"고객으로 나눴어요.":nk==="friend"?"가족·지인으로 나눴어요.":nk==="skip"?"이제 빼고 보여 드려요.":"나누기를 풀었어요.");
       render();
     };
@@ -455,6 +561,7 @@ function fillSettings(){
   seg("segFont",[["normal","보통"],["big","크게"]], pref("font","normal"), function(v){ setPref("font",v); render(); });
   seg("segEx",[["auto","기록 없을 때만"],["on","보기"],["off","안 보기"]], pref("example","auto"), function(v){ setPref("example",v); render(); });
   $("folderKey").value=pref("folderKey","");
+  $("kwCust").value=pref("kwCust",KW_CUST_DEF); $("kwSkip").value=pref("kwSkip",KW_SKIP_DEF);
   $("diag").textContent=diagText();
 }
 function diagText(){
@@ -493,7 +600,8 @@ function helpHtml(){
     '<li>통화가 끝나면 '+josa(BRAND_NAME,"이","가")+' 녹음 파일 이름을 보고 누구와, 언제, 몇 분 통화했는지 적어요.</li>'+
     '<li>녹음 내용은 듣지 않고, 폰 밖으로 보내지도 않아요.</li>'+
     '<li>처음 켜면 폰에 남아 있는 통화 녹음을 모두 불러와요.<br>몇 년 치도 한 번에 정리돼요.</li>'+
-    '<li>"아직 안 나눈 사람"에서 고객과 가족·지인을 나눠 주세요.<br>고객만 따로 세어 드려요.</li>'+
+    '<li>연락처 이름에 "고객"이 들어 있으면 알아서 고객으로 나눠요.<br>고객센터·병원·은행 같은 번호는 알아서 빼요.<br>이 말들은 설정에서 바꿀 수 있어요.</li>'+
+    '<li>나머지는 "아직 안 나눈 사람"에서 넘기며 나누기를 눌러 주세요.<br>오른쪽으로 밀면 고객, 왼쪽은 가족·지인, 위는 빼기예요.</li>'+
     '<li>고객과 3주 넘게 연락이 없으면 "연락이 끊긴 고객"에 떠요.<br>기간은 설정에서 바꿀 수 있어요.</li>'+
     '<li>짧은 확인 전화는 빼고 보여 드려요.<br>기준은 설정에서 바꿀 수 있어요.</li>'+
     '</ol><div class="btns"><button class="btn soft" id="hStart">처음 안내 다시 보기</button><button class="btn main" id="hSet">설정</button></div>';
@@ -513,6 +621,7 @@ function closeTop(){
   $(id).classList.remove("on"); $(id).style.transform="";
   if(!stack.length) $("dim").classList.remove("on");
   if(id==="shStart") setPref("onboarded","1");
+  if(id==="shSort"){ render(); if(SQ.hist.length) toast(SQ.hist.length+"명을 나눴어요."); }
   return true;
 }
 $("dim").onclick=closeTop;
@@ -542,6 +651,8 @@ $("pfName").onchange=function(){ setPref("pfName",this.value.trim()); toast("저
 $("pfOrg").onchange=function(){ setPref("pfOrg",this.value.trim()); toast("저장했어요."); };
 $("minSave").onclick=function(){ var v=parseInt($("minInput").value,10); if(isNaN(v)||v<0||v>3600){ toast("0에서 3600 사이로 넣어 주세요."); return; } setPref("minSec",v); render(); toast("저장했어요."); };
 $("folderSave").onclick=function(){ setPref("folderKey",$("folderKey").value.trim()); var n=N.scanNow(); render(); toast(n?"통화 "+n+"건을 더 찾았어요.":"저장했어요."); };
+$("kwCustSave").onclick=function(){ setPref("kwCust",$("kwCust").value); render(); toast("저장했어요. 바로 다시 나눴어요."); };
+$("kwSkipSave").onclick=function(){ setPref("kwSkip",$("kwSkip").value); render(); toast("저장했어요. 바로 다시 나눴어요."); };
 $("btnScan").onclick=function(){ var n=N.scanNow(); render(); toast(n?"통화 "+n+"건을 새로 찾았어요.":"새 통화가 없어요."); };
 $("btnCopy").onclick=function(){
   var t=diagText();
