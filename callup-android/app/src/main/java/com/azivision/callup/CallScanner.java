@@ -250,7 +250,7 @@ final class CallScanner {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_note)
-                .setColor(0xFF2F6B4F)
+                .setColor(c.getColor(R.color.green))
                 .setContentTitle(title)
                 .setContentText(text)
                 .setContentIntent(pi)

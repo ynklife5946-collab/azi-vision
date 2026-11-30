@@ -26,18 +26,22 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p callup-android assembleRelease --no-daemon
+        run: gradle -p callup-android assembleDiariRelease assembleCallupRelease --no-daemon
 
       - name: Rename
-        run: cp callup-android/app/build/outputs/apk/release/app-release.apk callup.apk
+        run: |
+          cp callup-android/app/build/outputs/apk/diari/release/app-diari-release.apk diari.apk
+          cp callup-android/app/build/outputs/apk/callup/release/app-callup-release.apk callup.apk
 
       - name: Publish download link
         uses: softprops/action-gh-release@v2
         with:
           tag_name: callup-android-latest
-          name: 콜업 통화 비서 (시험판)
+          name: 다이아리·콜업 통화 비서 (시험판)
           prerelease: true
-          files: callup.apk
+          files: |
+            diari.apk
+            callup.apk
           body: |
-            폰에서 callup.apk 를 눌러 받은 뒤 설치하세요.
-            바로 받기: https://github.com/${{ github.repository }}/releases/download/callup-android-latest/callup.apk
+            다이아리: https://github.com/${{ github.repository }}/releases/download/callup-android-latest/diari.apk
+            콜업: https://github.com/${{ github.repository }}/releases/download/callup-android-latest/callup.apk

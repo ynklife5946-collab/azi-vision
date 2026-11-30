@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
         ScanJobService.schedule(this);
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#F3F1EB"));
+        web.setBackgroundColor(getColor(R.color.paper));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
 
     private void applyBars(boolean dark) {
         Window w = getWindow();
-        int bg = dark ? Color.parseColor("#151A17") : Color.parseColor("#F3F1EB");
+        int bg = dark ? (BuildConfig.BRAND.equals("diari") ? Color.parseColor("#2B2429") : Color.parseColor("#151A17")) : getColor(R.color.paper);
         w.setStatusBarColor(bg);
         w.setNavigationBarColor(bg);
         View d = w.getDecorView();
@@ -143,7 +143,8 @@ public class MainActivity extends Activity {
                 o.put("firstImported", Store.get(MainActivity.this, "firstImported", ""));
                 o.put("lastError", Store.get(MainActivity.this, "lastError", ""));
                 o.put("flags", Store.flags(MainActivity.this));
-                o.put("version", "0.1");
+                o.put("version", BuildConfig.VERSION_NAME);
+                o.put("brand", BuildConfig.BRAND);
                 int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
                 o.put("systemDark", night == Configuration.UI_MODE_NIGHT_YES);
             } catch (JSONException ignored) {}
@@ -214,7 +215,7 @@ public class MainActivity extends Activity {
         public void setDark(boolean dark) {
             runOnUiThread(() -> {
                 applyBars(dark);
-                web.setBackgroundColor(dark ? Color.parseColor("#151A17") : Color.parseColor("#F3F1EB"));
+                web.setBackgroundColor(dark ? (BuildConfig.BRAND.equals("diari") ? Color.parseColor("#2B2429") : Color.parseColor("#151A17")) : getColor(R.color.paper));
             });
         }
 

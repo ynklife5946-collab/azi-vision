@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>콜업 통화 비서</title>
+<title>통화 비서</title>
 <style>
 :root{
   --paper:#F3F1EB; --card:#FBFAF6; --line:#E2DED3; --ink:#1F2A24; --sub:#6B7469; --faint:#9AA096;
@@ -136,12 +136,29 @@ body.dark .seg button.on, body.dark .btn.main{color:#10201A;}
 .guide li:before{content:counter(g); position:absolute; left:0; top:5px; width:18px; height:18px; border-radius:5px; background:var(--sand); font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center;}
 .toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:.25s; z-index:40; white-space:nowrap;}
 .toast.on{opacity:1; transform:translate(-50%,0);}
+
+/* 다이아리 테마: 색이 섞인 은은한 파스텔 */
+body.diari{
+  --paper:#F5F1F2; --card:#FCFAFB; --line:#E8DFE4; --ink:#2E2630; --sub:#7A6E77; --faint:#ADA3AA;
+  --green:#7E5A72; --green2:#EBDDE6; --clay:#C0685A; --clay2:#F6E3DE; --sand:#F1EAE2; --gold:#A98B5A;
+  background:linear-gradient(160deg,#F7EEF2 0%,#F2F0F6 48%,#EDF3F1 100%) fixed;
+}
+body.diari.dark{
+  --paper:#2B2429; --card:#352D33; --line:#463C44; --ink:#EEE7EC; --sub:#AFA2AB; --faint:#7A6E77;
+  --green:#C9A3BC; --green2:#3A2C36; --clay:#E39484; --clay2:#3D2622; --sand:#2E2924; --gold:#D4B888;
+  background:linear-gradient(160deg,#2E252C 0%,#2A2631 50%,#25302D 100%) fixed;
+}
+body.diari .stats, body.diari .chart, body.diari .drawer{background:rgba(252,250,251,.78); backdrop-filter:blur(6px);}
+body.diari.dark .stats, body.diari.dark .chart, body.diari.dark .drawer{background:var(--card);}
+.gem{width:34px; height:34px; flex:none;}
+body.diari .brand b{letter-spacing:.22em; font-weight:700;}
+body.diari.dark .seg button.on, body.diari.dark .btn.main{color:#251C22;}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand"><div class="ball"></div><div><b>CALL·UP</b><small>통화 비서 시험판</small></div></div>
+  <div class="brand" id="brand"></div>
   <button class="iconbtn" id="btnSet">설정</button>
 </header>
 
@@ -230,7 +247,7 @@ body.dark .seg button.on, body.dark .btn.main{color:#10201A;}
 <!-- 나가기 -->
 <div class="sheet" id="shExit">
   <div class="grab"></div>
-  <h2>콜업을 닫을까요?</h2>
+  <h2 id="exTitle">닫을까요?</h2>
   <p class="lead">닫아도 통화 기록은 계속 쌓여요.</p>
   <div class="btns"><button class="btn soft" id="exNo">더 볼게요</button><button class="btn main" id="exYes">닫기</button></div>
 </div>
@@ -450,7 +467,7 @@ function drawSteps(){
 }
 function helpHtml(){
   return '<ol class="guide">'+
-    '<li>통화가 끝나면 콜업이 녹음 파일 이름을 보고 누구와, 언제, 몇 분 통화했는지 적어요.</li>'+
+    '<li>통화가 끝나면 '+josa(BRAND_NAME,"이","가")+' 녹음 파일 이름을 보고 누구와, 언제, 몇 분 통화했는지 적어요.</li>'+
     '<li>녹음 내용은 듣지 않고, 폰 밖으로 보내지도 않아요.</li>'+
     '<li>처음 켜면 지난 30일 통화를 한 번에 불러와요.</li>'+
     '<li>"아직 안 나눈 사람"에서 고객과 가족·지인을 나눠 주세요.<br>고객만 따로 세어 드려요.</li>'+
@@ -508,6 +525,10 @@ $("btnCopy").onclick=function(){
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){toast("복사했어요. 대화창에 붙여 넣어 주세요.");},fallback); } else fallback();
   function fallback(){ var a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy"); toast("복사했어요. 대화창에 붙여 넣어 주세요.");}catch(e){} a.remove(); }
 };
+var BRAND=(function(){ try{ return JSON.parse(N.getState()).brand||"diari"; }catch(e){ return "diari"; } })();
+if(/[?&]brand=callup/.test(location.search)) BRAND="callup";
+var BRAND_NAME = BRAND==="callup" ? "콜업" : "다이아리";
+setBrand();
 $("helpBody").innerHTML=helpHtml();
 $("hStart").onclick=function(){ openSheet("shStart"); };
 $("hSet").onclick=function(){ openSheet("shSet"); };
@@ -515,6 +536,18 @@ $("hSet").onclick=function(){ openSheet("shSet"); };
 function applyTheme(){
   var t=pref("theme","auto"), dark = t==="dark" || (t==="auto" && !!S.state.systemDark);
   document.body.classList.toggle("dark",dark); return dark;
+}
+
+/* 브랜드 */
+function setBrand(){
+  if(BRAND==="diari"){
+    document.body.classList.add("diari");
+    $("brand").innerHTML='<svg class="gem" viewBox="0 0 34 34" aria-hidden="true"><path d="M10 7h14l6 7-13 15L4 14z" fill="var(--card)" stroke="var(--green)" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 14h26M10 7l4 7 3-7 3 7 4-7M14 14l3 15 3-15" fill="none" stroke="var(--green)" stroke-width="1.1" stroke-linejoin="round" opacity=".75"/></svg><div><b>DIARI</b><small>통화 비서 시험판</small></div>';
+  } else {
+    $("brand").innerHTML='<div class="ball"></div><div><b>CALL·UP</b><small>통화 비서 시험판</small></div>';
+  }
+  $("exTitle").textContent=josa(BRAND_NAME,"을","를")+" 닫을까요?";
+  document.title=BRAND_NAME+" 통화 비서";
 }
 
 /* 시작: 서랍은 모두 닫힌 채로 */
