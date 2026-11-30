@@ -26,7 +26,18 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle -p callup-android assembleDiariRelease assembleCallupRelease --no-daemon
+        run: |
+          set -o pipefail
+          gradle -p callup-android assembleDiariRelease assembleCallupRelease --no-daemon 2>&1 | tee build-log.txt
+
+      - name: Publish build log
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: callup-android-log
+          name: build log
+          prerelease: true
+          files: build-log.txt
 
       - name: Rename
         run: |
