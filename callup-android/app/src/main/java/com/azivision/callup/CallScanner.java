@@ -33,11 +33,14 @@ import java.util.regex.Pattern;
  */
 final class CallScanner {
     static final String CHANNEL = "calls";
-    private static final long FIRST_IMPORT_DAYS = 30;
+    private static final String PARSER_VER = "2";
+    private static final long NOTIFY_WINDOW_MS = 30L * 60L * 1000L;
 
     // 통화 녹음 홍길동_261130_143210 / Call recording 홍길동_261130_143210
     private static final Pattern P_SAMSUNG = Pattern.compile(
             "^(?:통화\\s*녹음|Call\\s*recording)\\s*(.+?)_(\\d{6})_(\\d{6})$", Pattern.CASE_INSENSITIVE);
+    // 에이닷: 이름_01012345678_20261022160818 또는 01012345678_20261022160818
+    private static final Pattern P_ADOT = Pattern.compile("^(?:(.+?)_)?(\\+?\\d{8,13})_(\\d{8})(\\d{6})$");
     // 이름_YYMMDD_HHMMSS 또는 이름_YYYYMMDD_HHMMSS
     private static final Pattern P_GENERIC = Pattern.compile("^(.+?)[_\\s-]+(\\d{6}|\\d{8})[_\\s-]?(\\d{6})$");
     // 20261130143210_이름 처럼 날짜가 앞에 오는 경우
@@ -67,16 +70,24 @@ final class CallScanner {
         Context c = ctx.getApplicationContext();
         if (!hasPermission(c)) return 0;
 
+        // 읽는 방법이 바뀌면 장부를 새로 만든다 (나눈 고객·지인 표시는 그대로 둔다)
+        if (!PARSER_VER.equals(Store.get(c, "parserVer", ""))) {
+            Store.saveCalls(c, new JSONArray());
+            Store.put(c, "firstDone", "0");
+            Store.put(c, "parserVer", PARSER_VER);
+        }
         boolean first = !"1".equals(Store.get(c, "firstDone", "0"));
-        long sinceSec = first
-                ? (System.currentTimeMillis() / 1000L) - FIRST_IMPORT_DAYS * 86400L
-                : 0L;
+        long sinceSec = 0L;
 
         JSONArray calls = Store.calls(c);
         Set<String> seen = new HashSet<>();
+        Set<String> seenFiles = new HashSet<>();
         for (int i = 0; i < calls.length(); i++) {
             JSONObject o = calls.optJSONObject(i);
-            if (o != null) seen.add(o.optString("id"));
+            if (o != null) {
+                seen.add(o.optString("id"));
+                seenFiles.add(o.optString("file"));
+            }
         }
 
         List<JSONObject> added = new ArrayList<>();
@@ -113,12 +124,14 @@ final class CallScanner {
                     if (seen.contains(id)) continue;
                     String file = cur.getString(1);
                     String path = cur.getString(2);
+                    if (file != null && seenFiles.contains(file)) { seen.add(id); continue; }
                     long durMs = cur.isNull(3) ? 0 : cur.getLong(3);
                     long addedSec = cur.getLong(4);
                     JSONObject rec = parse(id, file, path, durMs, addedSec);
                     if (rec == null) continue;
                     calls.put(rec);
                     seen.add(id);
+                    seenFiles.add(file);
                     added.add(rec);
                 }
             }
@@ -141,10 +154,15 @@ final class CallScanner {
         if (file == null) return null;
         String base = file.replaceAll("\\.[A-Za-z0-9]{2,4}$", "").trim();
         String name = null;
+        String phone = "";
         long ts = 0;
 
-        Matcher m = P_SAMSUNG.matcher(base);
+        Matcher m = P_ADOT.matcher(base);
         if (m.find()) {
+            phone = m.group(2);
+            name = m.group(1) != null && !m.group(1).trim().isEmpty() ? m.group(1) : prettyPhone(phone);
+            ts = toMillis(m.group(3), m.group(4));
+        } else if ((m = P_SAMSUNG.matcher(base)).find()) {
             name = m.group(1);
             ts = toMillis(m.group(2), m.group(3));
         } else {
@@ -171,6 +189,7 @@ final class CallScanner {
             o.put("id", id);
             o.put("name", name);
             o.put("number", P_NUMBER.matcher(name).matches());
+            o.put("phone", phone);
             o.put("ts", ts);
             o.put("sec", Math.round(durMs / 1000.0));
             o.put("file", file);
@@ -180,6 +199,14 @@ final class CallScanner {
             return null;
         }
         return o;
+    }
+
+    static String prettyPhone(String p) {
+        String d = p.replaceAll("[^0-9]", "");
+        if (d.length() == 11) return d.substring(0, 3) + "-" + d.substring(3, 7) + "-" + d.substring(7);
+        if (d.length() == 10 && d.startsWith("02")) return d.substring(0, 2) + "-" + d.substring(2, 6) + "-" + d.substring(6);
+        if (d.length() == 10) return d.substring(0, 3) + "-" + d.substring(3, 6) + "-" + d.substring(6);
+        return p;
     }
 
     /** YYMMDD 또는 YYYYMMDD + HHMMSS → 밀리초 */
@@ -229,6 +256,7 @@ final class CallScanner {
         List<JSONObject> shown = new ArrayList<>();
         for (JSONObject o : added) {
             if (o.optLong("sec") < minSec) continue;
+            if (System.currentTimeMillis() - o.optLong("ts") > NOTIFY_WINDOW_MS) continue;
             if ("skip".equals(flags.optString(o.optString("name")))) continue;
             shown.add(o);
         }

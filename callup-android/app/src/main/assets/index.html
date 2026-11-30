@@ -460,13 +460,13 @@ function fillSettings(){
 function diagText(){
   var st=S.state, real=[]; try{ real=JSON.parse(N.getCalls()||"[]"); }catch(e){}
   var adot=real.filter(function(c){return c.src==="adot";}).length;
-  var names=real.slice(-3).map(function(c){ return "· "+(c.file||c.name)+" ("+dur(c.sec)+")"; }).join("\n");
+  var names=real.slice(-3).map(function(c){ return "· "+c.name+(c.phone?" / "+c.phone:"")+" / "+when(c.ts)+" ("+dur(c.sec)+")"; }).join("\n");
   var folders={}; real.forEach(function(c){ folders[c.folder||"?"]=1; });
   return "폰: "+(st.maker||"")+" "+(st.model||"")+" / 안드로이드 "+(st.sdk||"")+"\n"+
     "앱: 시험판 "+(st.version||"")+"\n"+
     "녹음 읽기: "+(st.perm?"켜짐":"꺼짐")+" / 알림: "+(st.notify?"켜짐":"꺼짐")+"\n"+
     "기록된 통화: "+real.length+"건 (에이닷 "+adot+"건)\n"+
-    (st.firstImported?"처음 불러온 지난 30일: "+st.firstImported+"건\n":"")+
+    (st.firstImported?"처음 불러온 통화: "+st.firstImported+"건\n":"")+
     "마지막 확인: "+(st.lastScan&&st.lastScan!=="0"?when(+st.lastScan):"아직")+"\n"+
     "찾은 폴더: "+(Object.keys(folders).join(", ")||"없음")+"\n"+
     (names?"최근 파일:\n"+names+"\n":"")+
@@ -492,7 +492,7 @@ function helpHtml(){
   return '<ol class="guide">'+
     '<li>통화가 끝나면 '+josa(BRAND_NAME,"이","가")+' 녹음 파일 이름을 보고 누구와, 언제, 몇 분 통화했는지 적어요.</li>'+
     '<li>녹음 내용은 듣지 않고, 폰 밖으로 보내지도 않아요.</li>'+
-    '<li>처음 켜면 지난 30일 통화를 한 번에 불러와요.</li>'+
+    '<li>처음 켜면 폰에 남아 있는 통화 녹음을 모두 불러와요.<br>몇 년 치도 한 번에 정리돼요.</li>'+
     '<li>"아직 안 나눈 사람"에서 고객과 가족·지인을 나눠 주세요.<br>고객만 따로 세어 드려요.</li>'+
     '<li>고객과 3주 넘게 연락이 없으면 "연락이 끊긴 고객"에 떠요.<br>기간은 설정에서 바꿀 수 있어요.</li>'+
     '<li>짧은 확인 전화는 빼고 보여 드려요.<br>기준은 설정에서 바꿀 수 있어요.</li>'+
