@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
 
     private void applyBars(boolean dark) {
         Window w = getWindow();
-        int bg = dark ? (BuildConfig.BRAND.equals("diari") ? Color.parseColor("#2B2429") : Color.parseColor("#151A17")) : getColor(R.color.paper);
+        int bg = dark ? (BuildConfig.BRAND.equals("diari") ? Color.parseColor("#25272B") : Color.parseColor("#25272B")) : getColor(R.color.paper);
         w.setStatusBarColor(bg);
         w.setNavigationBarColor(bg);
         View d = w.getDecorView();
@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
         public void setDark(boolean dark) {
             runOnUiThread(() -> {
                 applyBars(dark);
-                web.setBackgroundColor(dark ? (BuildConfig.BRAND.equals("diari") ? Color.parseColor("#2B2429") : Color.parseColor("#151A17")) : getColor(R.color.paper));
+                web.setBackgroundColor(dark ? (BuildConfig.BRAND.equals("diari") ? Color.parseColor("#25272B") : Color.parseColor("#25272B")) : getColor(R.color.paper));
             });
         }
 

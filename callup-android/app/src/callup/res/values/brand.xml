@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">콜업</string>
+    <color name="paper">#F3F1EB</color>
+    <color name="ink">#1E2740</color>
+    <color name="green">#2B3757</color>
+</resources>

@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <title>통화 비서</title>
 <style>
 :root{
-  --paper:#F3F1EB; --card:#FBFAF6; --line:#E2DED3; --ink:#1F2A24; --sub:#6B7469; --faint:#9AA096;
-  --green:#2F6B4F; --green2:#DCE9E1; --clay:#C8553D; --clay2:#F4DDD5; --sand:#EDE6D6; --gold:#B88A2E;
+  --paper:#F3F1EB; --card:#FFFFFF; --line:#E3DFD5; --ink:#1E2740; --sub:#6B7280; --faint:#9AA0AB;
+  --green:#2B3757; --green2:#E3E6EE; --clay:#D64545; --clay2:#FDF1F1; --sand:#FBF3D9; --gold:#C9A227;
   --fs:15px;
 }
 body.dark{
-  --paper:#151A17; --card:#1D2420; --line:#2C3530; --ink:#E7ECE8; --sub:#9DA89F; --faint:#6E7871;
-  --green:#6FB08E; --green2:#22372C; --clay:#E08A72; --clay2:#3A2620; --sand:#2A2A22; --gold:#D8B060;
+  --paper:#25272B; --card:#303237; --line:#43464D; --ink:#E7E8EB; --sub:#A2A7B0; --faint:#7B818C;
+  --green:#A9BCEB; --green2:#3E4147; --clay:#FF7A7A; --clay2:#3D2A2C; --sand:#3A3526; --gold:#E2C56A;
 }
 body.big{ --fs:17px; }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -95,7 +96,7 @@ header{display:flex; align-items:center; justify-content:space-between; padding:
 .seg button:last-child{border-right:0;}
 .seg button.on{background:var(--green); color:#fff;}
 .seg button.on.skip{background:var(--faint);}
-body.dark .seg button.on, body.dark .btn.main{color:#10201A;}
+body.dark .seg button.on, body.dark .btn.main{color:#1E2740;}
 
 /* 아래에서 올라오는 창 */
 .dim{position:fixed; inset:0; background:rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .2s; z-index:20;}
@@ -137,22 +138,44 @@ body.dark .seg button.on, body.dark .btn.main{color:#10201A;}
 .toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:.25s; z-index:40; white-space:nowrap;}
 .toast.on{opacity:1; transform:translate(-50%,0);}
 
-/* 다이아리 테마: 색이 섞인 은은한 파스텔 */
+/* 다이아리 = 다이아리 웹과 같은 모양 */
 body.diari{
-  --paper:#F5F1F2; --card:#FCFAFB; --line:#E8DFE4; --ink:#2E2630; --sub:#7A6E77; --faint:#ADA3AA;
-  --green:#7E5A72; --green2:#EBDDE6; --clay:#C0685A; --clay2:#F6E3DE; --sand:#F1EAE2; --gold:#A98B5A;
-  background:linear-gradient(160deg,#F7EEF2 0%,#F2F0F6 48%,#EDF3F1 100%) fixed;
+  --paper:#F7F8FB; --card:#FFFFFF; --line:#ECEEF4; --ink:#1F2433; --sub:#6B7385; --faint:#A3A9B8;
+  --green:#6C5BD4; --green2:#E6E1FB; --clay:#E2557A; --clay2:#FDEEF3; --sand:#F3F0FD; --gold:#8B7CF6;
+  background:transparent; min-height:100vh;
 }
+html:has(body.diari){background:#F7F8FB;}
+html:has(body.diari.dark){background:#25272B;}
+body.diari::before{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:
+  radial-gradient(55% 35% at 0% 0%,#fde6ee 0%,transparent 70%),
+  radial-gradient(55% 35% at 100% 8%,#e2effc 0%,transparent 70%),
+  radial-gradient(60% 40% at 45% 55%,#efeafd 0%,transparent 70%),
+  radial-gradient(55% 35% at 0% 100%,#e2f6ec 0%,transparent 70%),
+  radial-gradient(55% 35% at 100% 95%,#fdece0 0%,transparent 70%),#F7F8FB;}
 body.diari.dark{
-  --paper:#2B2429; --card:#352D33; --line:#463C44; --ink:#EEE7EC; --sub:#AFA2AB; --faint:#7A6E77;
-  --green:#C9A3BC; --green2:#3A2C36; --clay:#E39484; --clay2:#3D2622; --sand:#2E2924; --gold:#D4B888;
-  background:linear-gradient(160deg,#2E252C 0%,#2A2631 50%,#25302D 100%) fixed;
+  --paper:#25272B; --card:#303237; --line:#43464D; --ink:#E7E8EB; --sub:#A2A7B0; --faint:#7B818C;
+  --green:#A99CF8; --green2:#3B3752; --clay:#F07A98; --clay2:#3D2A2C; --sand:#33302A; --gold:#A99CF8;
+  background:#25272B;
 }
-body.diari .stats, body.diari .chart, body.diari .drawer{background:rgba(252,250,251,.78); backdrop-filter:blur(6px);}
-body.diari.dark .stats, body.diari.dark .chart, body.diari.dark .drawer{background:var(--card);}
-.gem{width:34px; height:34px; flex:none;}
-body.diari .brand b{letter-spacing:.22em; font-weight:700;}
-body.diari.dark .seg button.on, body.diari.dark .btn.main{color:#251C22;}
+body.diari.dark::before{display:none;}
+body.diari .stats, body.diari .chart, body.diari .drawer{border-radius:18px; border-color:var(--line); box-shadow:0 2px 10px rgba(60,70,120,.05);}
+body.diari .dlogo{display:flex; align-items:baseline; gap:8px;}
+body.diari .dlogo b{font-size:26px; font-weight:900; letter-spacing:2px; background:linear-gradient(90deg,#e66a92,#8b7cf6 50%,#4fb08a); -webkit-background-clip:text; background-clip:text; color:transparent;}
+body.diari .dlogo span{font-size:11px; color:var(--sub); letter-spacing:1px;}
+body.diari .iconbtn{border:0; color:#6C5BD4; background:#fff; box-shadow:0 2px 10px rgba(60,70,120,.10); font-weight:800; border-radius:20px;}
+body.diari.dark .iconbtn{background:var(--card); color:var(--ink);}
+body.diari .seg{border:0; background:#F1F2F7; border-radius:12px; padding:3px;}
+body.diari .seg button{border-radius:10px; border:0;}
+body.diari .seg button.on{background:#fff; color:#6C5BD4; box-shadow:0 1px 6px rgba(60,70,120,.14);}
+body.diari.dark .seg{background:#2A2C30;} body.diari.dark .seg button.on{background:#3E4147; color:var(--green);}
+body.diari .btn.main{background:linear-gradient(90deg,#8b7cf6,#5aa9e6); color:#fff; border-radius:16px; box-shadow:0 6px 16px rgba(108,91,212,.22);}
+body.diari .btn.soft{border-radius:16px; color:#6C5BD4; border-color:#e3defb;}
+body.diari .bar .b{background:#8B7CF6;}
+body.diari .bar .b.c{background:linear-gradient(to top,#8B7CF6 var(--p,100%),#E6E1FB var(--p,100%));}
+body.diari .bar.today .b{box-shadow:0 0 0 2px #5aa9e6;}
+body.diari .sheet{border-radius:22px 22px 0 0;}
+/* 콜업 머리 = 콜업 웹 엠블럼 */
+.emb{height:36px; width:auto; display:block;}
 </style>
 </head>
 <body>
@@ -542,9 +565,9 @@ function applyTheme(){
 function setBrand(){
   if(BRAND==="diari"){
     document.body.classList.add("diari");
-    $("brand").innerHTML='<svg class="gem" viewBox="0 0 34 34" aria-hidden="true"><path d="M10 7h14l6 7-13 15L4 14z" fill="var(--card)" stroke="var(--green)" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 14h26M10 7l4 7 3-7 3 7 4-7M14 14l3 15 3-15" fill="none" stroke="var(--green)" stroke-width="1.1" stroke-linejoin="round" opacity=".75"/></svg><div><b>DIARI</b><small>통화 비서 시험판</small></div>';
+    $("brand").innerHTML='<div class="dlogo"><b>DIARI</b><span>다이아리</span></div>';
   } else {
-    $("brand").innerHTML='<div class="ball"></div><div><b>CALL·UP</b><small>통화 비서 시험판</small></div>';
+    $("brand").innerHTML='<svg class="emb" viewBox="0 0 132 42" role="img" aria-label="콜업 CALL-UP"><rect x="1" y="1" width="130" height="40" rx="20" fill="#2B3757"/><circle cx="21" cy="21" r="14" fill="#fff"/><path d="M14 10c4 6 4 16 0 22M28 10c-4 6-4 16 0 22" stroke="#D64545" stroke-width="1.6" fill="none" stroke-dasharray="2 1.6"/><text x="43" y="28.5" font-family="Oswald, Pretendard, sans-serif" font-weight="600" font-size="20" fill="#fff" textLength="78" lengthAdjust="spacingAndGlyphs">CALL·UP</text></svg>';
   }
   $("exTitle").textContent=josa(BRAND_NAME,"을","를")+" 닫을까요?";
   document.title=BRAND_NAME+" 통화 비서";
