@@ -409,7 +409,7 @@ function render(){
     var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
     pb.innerHTML = ios
       ? '<div class="notice"><p><b>전화만 하면 쌓이는 기록은 안드로이드 폰에서 돼요.</b><br>아이폰은 다른 앱이 통화 녹음을 읽을 수 없게 막아 두었어요.<br>지금은 예시로 보여 드려요.</p></div>'
-      : '<div class="notice"><p><b>다이아리 앱을 받으면 전화만 해도 여기에 쌓여요.</b><br>누구와, 언제, 몇 분 통화했는지 알아서 적어 드려요.</p><div class="row"><a class="btn main" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="'+APK_URL+'">앱 받기</a><button class="btn soft" id="pbHow">까는 법</button></div></div>';
+      : '<div class="notice"><p><b>'+BRAND_NAME+' 앱을 받으면 전화만 해도 여기에 쌓여요.</b><br>누구와, 언제, 몇 분 통화했는지 알아서 적어 드려요.</p><div class="row"><a class="btn main" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="'+APK_URL+'">앱 받기</a><button class="btn soft" id="pbHow">까는 법</button></div></div>';
     if($("pbHow")) $("pbHow").onclick=function(){ $("dHelp").open=true; $("dHelp").scrollIntoView({behavior:"smooth"}); };
   } else if(!st.perm){
     pb.innerHTML='<div class="notice"><p><b>녹음 파일 읽기가 꺼져 있어요.</b><br>켜야 통화가 자동으로 기록돼요.</p><div class="row"><button class="btn main" id="pbOn">켜기</button><button class="btn soft" id="pbSet">앱 설정 열기</button></div></div>';
@@ -675,11 +675,15 @@ $("btnCopy").onclick=function(){
   function fallback(){ var a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy"); toast("복사했어요. 대화창에 붙여 넣어 주세요.");}catch(e){} a.remove(); }
 };
 var APK_URL="https://github.com/ynklife5946-collab/azi-vision/releases/download/callup-android-latest/diari.apk";
-var BRAND=(function(){ try{ return JSON.parse(N.getState()).brand||"diari"; }catch(e){ return "diari"; } })();
-if(/[?&]brand=callup/.test(location.search)) BRAND="callup";
+var BRAND=(function(){
+  if(IN_APP){ try{ var b=JSON.parse(N.getState()).brand; if(b) return b; }catch(e){} }
+  if(/callup/.test(location.hostname) || /[?&]brand=callup/.test(location.search)) return "callup";
+  return "diari";
+})();
+APK_URL=APK_URL.replace("diari.apk", BRAND==="callup"?"callup.apk":"diari.apk");
 var BRAND_NAME = BRAND==="callup" ? "콜업" : "다이아리";
 setBrand();
-if(ON_WEB){ $("btnBack").style.display="block"; $("btnBack").onclick=function(){ location.href="./"; }; }
+if(ON_WEB){ $("btnBack").style.display="block"; $("btnBack").onclick=function(){ location.href="./"; }; $("btnBack").setAttribute("aria-label", BRAND_NAME+"(으)로 돌아가기"); }
 $("helpBody").innerHTML=helpHtml();
 $("hStart").onclick=function(){ openSheet("shStart"); };
 $("hSet").onclick=function(){ openSheet("shSet"); };

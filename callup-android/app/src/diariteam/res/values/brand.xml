@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">다이아리 팀</string>
+    <color name="paper">#F7F8FB</color>
+    <color name="ink">#1F2433</color>
+    <color name="green">#6C5BD4</color>
+</resources>

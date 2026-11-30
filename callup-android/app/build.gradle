@@ -10,8 +10,8 @@ android {
         applicationId 'com.azivision.callup'
         minSdk 26
         targetSdk 34
-        versionCode 6
-        versionName '0.6'
+        versionCode 7
+        versionName '0.7'
     }
 
     buildFeatures { buildConfig true }
@@ -25,11 +25,17 @@ android {
             buildConfigField 'String', 'BRAND', '"diari"'
             buildConfigField 'String', 'HOME_URL', '"https://diari.azi-vision.com/"'
         }
+        diariteam {
+            dimension 'brand'
+            applicationId 'com.azivision.diariteam'
+            buildConfigField 'String', 'BRAND', '"diari"'
+            buildConfigField 'String', 'HOME_URL', '"https://diari-team.azi-vision.com/"'
+        }
         callup {
             dimension 'brand'
             applicationId 'com.azivision.callup'
             buildConfigField 'String', 'BRAND', '"callup"'
-            buildConfigField 'String', 'HOME_URL', '""'
+            buildConfigField 'String', 'HOME_URL', '"https://callup.azi-vision.com/"'
         }
     }
 

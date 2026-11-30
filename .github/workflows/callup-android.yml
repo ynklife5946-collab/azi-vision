@@ -28,7 +28,7 @@ jobs:
       - name: Build APK
         run: |
           set -o pipefail
-          gradle -p callup-android assembleDiariRelease assembleCallupRelease --no-daemon 2>&1 | tee build-log.txt
+          gradle -p callup-android assembleDiariRelease assembleDiariteamRelease assembleCallupRelease --no-daemon 2>&1 | tee build-log.txt
 
       - name: Publish build log
         if: always()
@@ -43,6 +43,7 @@ jobs:
         run: |
           cp callup-android/app/build/outputs/apk/diari/release/app-diari-release.apk diari.apk
           cp callup-android/app/build/outputs/apk/callup/release/app-callup-release.apk callup.apk
+          cp callup-android/app/build/outputs/apk/diariteam/release/app-diariteam-release.apk diari-team.apk
 
       - name: Publish download link
         uses: softprops/action-gh-release@v2
@@ -52,6 +53,7 @@ jobs:
           prerelease: true
           files: |
             diari.apk
+            diari-team.apk
             callup.apk
           body: |
             다이아리: https://github.com/${{ github.repository }}/releases/download/callup-android-latest/diari.apk
