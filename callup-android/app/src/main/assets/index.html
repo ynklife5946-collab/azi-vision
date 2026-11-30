@@ -292,7 +292,7 @@ body.diari .sheet{border-radius:22px 22px 0 0;}
 <div class="sheet" id="shStart">
   <div class="grab"></div>
   <h2>전화만 하면 기록돼요.</h2>
-  <p class="lead">세 가지만 켜 두면 끝이에요.<br>한 번만 하면 돼요.</p>
+  <p class="lead">두 가지만 켜 두면 끝이에요.<br>그다음은 신경 쓰지 않으셔도 돼요.</p>
   <ol class="steps" id="steps"></ol>
   <div class="btns"><button class="btn soft" id="stLater">나중에 할게요</button><button class="btn main" id="stDone">다 했어요</button></div>
 </div>
@@ -568,7 +568,7 @@ function fillSettings(){
   });
   $("minCustom").style.display = preset?"none":"grid"; if(!preset) $("minInput").value=m;
   seg("segCold",[["14","2주"],["21","3주"],["30","한 달"],["60","두 달"]], String(coldDays()), function(v){ setPref("coldDays",v); render(); toast("저장했어요."); });
-  seg("segNoti",[["1","켜기"],["0","끄기"]], pref("notify","1"), function(v){ setPref("notify",v); if(v==="1" && !S.state.notify) N.requestNotify(); toast(v==="1"?"통화가 기록되면 알려 드려요.":"알림을 껐어요."); });
+  seg("segNoti",[["1","켜기"],["0","끄기"]], pref("notify","0"), function(v){ setPref("notify",v); if(v==="1" && !S.state.notify) N.requestNotify(); toast(v==="1"?"통화가 기록되면 알려 드려요.":"알림을 껐어요."); });
   seg("segTheme",[["auto","폰 따라"],["light","밝게"],["dark","어둡게"]], pref("theme","auto"), function(v){ setPref("theme",v); render(); });
   seg("segFont",[["normal","보통"],["big","크게"]], pref("font","normal"), function(v){ setPref("font",v); render(); });
   seg("segEx",[["auto","기록 없을 때만"],["on","보기"],["off","안 보기"]], pref("example","auto"), function(v){ setPref("example",v); render(); });
@@ -598,8 +598,7 @@ function drawSteps(){
   var st=S.state, rec=pref("stRec","0")==="1";
   var items=[
     {done:rec, t:"갤럭시 통화 자동 녹음 켜기", p:"전화 앱 → 오른쪽 위 점 3개 → 설정 → 통화 녹음 → 통화 자동 녹음 켜기.\n에이닷 전화를 쓰시면 에이닷에서 자동 녹음을 켜 주세요.", b:"전화 앱 열기", f:function(){ setPref("stRec","1"); N.openPhoneApp(); }},
-    {done:!!st.perm, t:"녹음 파일 읽기 허용", p:"누구와, 언제, 몇 분 통화했는지만 읽어요.\n녹음 내용은 폰 밖으로 나가지 않아요.", b:"허용하기", f:function(){ N.requestAudio(); }},
-    {done:!!st.notify, t:"알림 허용", p:"통화가 기록되면 한 줄로 알려 드려요.", b:"허용하기", f:function(){ N.requestNotify(); }}
+    {done:!!st.perm, t:"녹음 파일 읽기 허용", p:"누구와, 언제, 몇 분 통화했는지만 읽어요.\n녹음 내용은 폰 밖으로 나가지 않아요.", b:"허용하기", f:function(){ N.requestAudio(); }}
   ];
   var nowIdx=-1; items.forEach(function(x,i){ if(!x.done && nowIdx<0) nowIdx=i; });
   $("steps").innerHTML=items.map(function(x,i){
@@ -617,6 +616,7 @@ function helpHtml(){
     '<li>나머지는 "아직 안 나눈 사람"에서 넘기며 나누기를 눌러 주세요.<br>오른쪽으로 밀면 고객, 왼쪽은 가족·지인, 위는 빼기예요.</li>'+
     '<li>고객과 3주 넘게 연락이 없으면 "연락이 끊긴 고객"에 떠요.<br>기간은 설정에서 바꿀 수 있어요.</li>'+
     '<li>짧은 확인 전화는 빼고 보여 드려요.<br>기준은 설정에서 바꿀 수 있어요.</li>'+
+    '<li>한 번 깔아 두면 따로 누를 건 없어요.<br>통화할 때마다 알림을 받고 싶으면 설정에서 켜 주세요.</li>'+
     (IN_APP?'':'<li>앱 까는 법: "앱 받기"를 누르고, 받은 파일을 눌러 설치해 주세요.<br>"출처를 알 수 없는 앱" 창이 뜨면 "이 출처 허용"을 켜 주세요.<br>설치가 막히면 설정 → 보안 → 자동 차단을 잠깐 꺼 주세요.</li>')+
     '</ol><div class="btns"><button class="btn soft" id="hStart">처음 안내 다시 보기</button><button class="btn main" id="hSet">설정</button></div>';
 }
@@ -704,7 +704,7 @@ function setBrand(){
 /* 시작: 서랍은 모두 닫힌 채로 */
 Array.prototype.forEach.call(document.querySelectorAll("details.drawer"),function(d){d.open=false;});
 render();
-if(IN_APP && pref("onboarded","0")!=="1") setTimeout(function(){ openSheet("shStart"); },350);
+if(IN_APP && !S.state.perm && pref("onboarded","0")!=="1") setTimeout(function(){ openSheet("shStart"); },350);
 })();
 </script>
 </body>

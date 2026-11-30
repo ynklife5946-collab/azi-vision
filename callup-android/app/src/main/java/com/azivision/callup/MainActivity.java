@@ -182,6 +182,14 @@ public class MainActivity extends Activity {
         setContentView(web);
         applyBars(false);
         web.loadUrl(startUrl(getIntent()));
+
+        // 처음 한 번만: 녹음 파일 읽기 허용을 묻는다. 그 뒤로는 아무것도 묻지 않는다.
+        if (!"1".equals(Store.get(this, "askedAudio", "0")) && !CallScanner.hasPermission(this)) {
+            Store.put(this, "askedAudio", "1");
+            requestPermissions(new String[]{Build.VERSION.SDK_INT >= 33
+                    ? Manifest.permission.READ_MEDIA_AUDIO
+                    : Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_AUDIO);
+        }
     }
 
     private String startUrl(Intent i) {

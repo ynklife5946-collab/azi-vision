@@ -250,7 +250,7 @@ final class CallScanner {
 
     private static void notifyAdded(Context c, List<JSONObject> added) {
         if (!canNotify(c)) return;
-        if ("0".equals(Store.get(c, "notify", "1"))) return;
+        if (!"1".equals(Store.get(c, "notify", "0"))) return;
         int minSec = Store.minSec(c);
         JSONObject flags = Store.flags(c);
         List<JSONObject> shown = new ArrayList<>();
