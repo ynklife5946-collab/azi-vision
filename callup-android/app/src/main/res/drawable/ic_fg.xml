@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 야구공 + 전화 실밥 느낌의 콜업 아이콘 (108dp 캔버스, 가운데 72dp 안전 영역) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28a26,26 0 1,0 0.01,0z" />
+    <path
+        android:strokeColor="#C8553D"
+        android:strokeWidth="2.6"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:pathData="M38,34 C46,44 46,64 38,74" />
+    <path
+        android:strokeColor="#C8553D"
+        android:strokeWidth="2.6"
+        android:fillColor="#00000000"
+        android:strokeLineCap="round"
+        android:pathData="M70,34 C62,44 62,64 70,74" />
+    <path
+        android:fillColor="#2F6B4F"
+        android:pathData="M47.5,45.5c1.2,-1.2 2.6,-1 3.4,0.2l2,3c0.6,1 0.4,2.1 -0.4,2.8l-1.3,1.1c0.9,2.2 2.6,3.9 4.8,4.8l1.1,-1.3c0.7,-0.8 1.8,-1 2.8,-0.4l3,2c1.2,0.8 1.4,2.2 0.2,3.4l-1.4,1.4c-1.4,1.4 -3.5,1.7 -5.3,0.9c-5,-2.2 -8.9,-6.1 -11.1,-11.1c-0.8,-1.8 -0.5,-3.9 0.9,-5.3z" />
+</vector>

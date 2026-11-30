@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.azivision.callup'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.azivision.callup'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+    }
+
+    // 시험판용 고정 서명 — 업데이트할 때 지우지 않고 덮어 깔리게 하려고 고정함
+    signingConfigs {
+        test {
+            storeFile file('callup-test.keystore')
+            storePassword 'callup1234'
+            keyAlias 'callup'
+            keyPassword 'callup1234'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.test
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.test
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

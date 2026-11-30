@@ -1,0 +1,43 @@
+name: callup-android
+
+on:
+  push:
+    paths:
+      - 'callup-android/**'
+      - '.github/workflows/callup-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle -p callup-android assembleRelease --no-daemon
+
+      - name: Rename
+        run: cp callup-android/app/build/outputs/apk/release/app-release.apk callup.apk
+
+      - name: Publish download link
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: callup-android-latest
+          name: 콜업 통화 비서 (시험판)
+          prerelease: true
+          files: callup.apk
+          body: |
+            폰에서 callup.apk 를 눌러 받은 뒤 설치하세요.
+            바로 받기: https://github.com/${{ github.repository }}/releases/download/callup-android-latest/callup.apk

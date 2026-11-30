@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>콜업 통화 비서</title>
+<style>
+:root{
+  --paper:#F3F1EB; --card:#FBFAF6; --line:#E2DED3; --ink:#1F2A24; --sub:#6B7469; --faint:#9AA096;
+  --green:#2F6B4F; --green2:#DCE9E1; --clay:#C8553D; --clay2:#F4DDD5; --sand:#EDE6D6; --gold:#B88A2E;
+  --fs:15px;
+}
+body.dark{
+  --paper:#151A17; --card:#1D2420; --line:#2C3530; --ink:#E7ECE8; --sub:#9DA89F; --faint:#6E7871;
+  --green:#6FB08E; --green2:#22372C; --clay:#E08A72; --clay2:#3A2620; --sand:#2A2A22; --gold:#D8B060;
+}
+body.big{ --fs:17px; }
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; background:var(--paper); color:var(--ink);}
+body{font-family:"Pretendard","SamsungOneKorean","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:var(--fs); line-height:1.5; word-break:keep-all; overflow-wrap:break-word; padding-bottom:40px;}
+button{font:inherit; color:inherit; border:0; background:none; cursor:pointer;}
+.wrap{padding:0 14px;}
+.num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum";}
+
+/* 머리 */
+header{display:flex; align-items:center; justify-content:space-between; padding:16px 14px 10px;}
+.brand{display:flex; align-items:center; gap:10px;}
+.ball{width:34px; height:34px; border-radius:50%; background:#fff; border:2px solid var(--line); position:relative; flex:none;}
+.ball:before,.ball:after{content:""; position:absolute; top:5px; bottom:5px; width:10px; border:2px solid var(--clay); border-top:0; border-bottom:0;}
+.ball:before{left:3px; border-left:0; border-radius:0 50% 50% 0;}
+.ball:after{right:3px; border-right:0; border-radius:50% 0 0 50%;}
+.brand b{font-size:19px; letter-spacing:.06em; font-weight:800;}
+.brand small{display:block; color:var(--sub); font-size:12px; letter-spacing:0; font-weight:500; margin-top:-2px;}
+.iconbtn{height:38px; padding:0 14px; border-radius:10px; background:var(--card); border:1px solid var(--line); font-size:14px; font-weight:600;}
+
+/* 알림 띠 */
+.notice{margin:6px 14px 12px; padding:14px; border-radius:12px; background:var(--clay2); border:1px solid transparent;}
+.notice p{margin:0 0 10px;}
+.notice .row{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.btn{height:44px; border-radius:10px; font-weight:700; padding:0 12px; white-space:nowrap;}
+.btn.main{background:var(--green); color:#fff;}
+.btn.soft{background:var(--card); border:1px solid var(--line);}
+.example{margin:0 14px 12px; padding:10px 14px; border-radius:10px; background:var(--sand); display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px;}
+.example button{font-weight:700; color:var(--green); white-space:nowrap;}
+
+/* 요약 칸 */
+.stats{display:grid; grid-template-columns:repeat(3,1fr); margin:0 14px; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--card);}
+.stat{padding:12px 12px 10px; border-right:1px solid var(--line); min-width:0;}
+.stat:last-child{border-right:0;}
+.stat span{display:block; color:var(--sub); font-size:12.5px; white-space:nowrap;}
+.stat b{display:block; text-align:right; font-size:26px; font-weight:800; line-height:1.2; margin-top:4px;}
+.stat b i{font-style:normal; font-size:13px; font-weight:600; color:var(--sub); margin-left:2px;}
+.stat.alert b{color:var(--clay);}
+
+/* 주간 막대 */
+.chart{margin:12px 14px 0; padding:14px 14px 10px; border:1px solid var(--line); border-radius:14px; background:var(--card);}
+.chart h3{margin:0 0 10px; font-size:14px; color:var(--sub); font-weight:600; display:flex; justify-content:space-between;}
+.bars{display:grid; grid-template-columns:repeat(7,1fr); gap:8px; align-items:end; height:132px;}
+.bar{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+.bar .v{font-size:12px; color:var(--sub); margin-bottom:3px;}
+.bar .b{width:100%; max-width:34px; border-radius:6px 6px 2px 2px; background:var(--green); height:0; transition:height .7s cubic-bezier(.2,.8,.2,1);}
+.bar .b.c{background:linear-gradient(to top,var(--green) var(--p,100%),var(--green2) var(--p,100%));}
+.bar.today .b{box-shadow:0 0 0 2px var(--gold);}
+.bar .d{font-size:12px; color:var(--faint); margin-top:5px;}
+.legend{display:flex; gap:14px; justify-content:flex-end; font-size:12px; color:var(--sub); margin-top:8px;}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px;}
+
+/* 서랍 */
+.drawer{margin:12px 14px 0; border:1px solid var(--line); border-radius:14px; background:var(--card); overflow:hidden;}
+.drawer > summary{list-style:none; display:flex; align-items:center; justify-content:space-between; padding:15px 14px; font-weight:700; cursor:pointer;}
+.drawer > summary::-webkit-details-marker{display:none;}
+.drawer > summary .cnt{color:var(--sub); font-weight:600; font-size:14px; display:flex; align-items:center; gap:8px;}
+.drawer > summary .cnt:after{content:""; width:8px; height:8px; border-right:2px solid var(--faint); border-bottom:2px solid var(--faint); transform:rotate(45deg); margin-top:-4px; transition:transform .2s;}
+.drawer[open] > summary .cnt:after{transform:rotate(-135deg); margin-top:4px;}
+.drawer .body{border-top:1px solid var(--line);}
+.empty{padding:16px 14px; color:var(--sub); font-size:14px;}
+
+/* 고객 줄 */
+.person{display:grid; grid-template-columns:1fr auto; gap:2px 12px; padding:12px 14px; border-bottom:1px solid var(--line); width:100%; text-align:left;}
+.person:last-child{border-bottom:0;}
+.person .n{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.person .r{text-align:right; font-weight:800; white-space:nowrap;}
+.person .s{color:var(--sub); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.person .t{text-align:right; color:var(--sub); font-size:13px; white-space:nowrap;}
+.tag{display:inline-block; font-size:11.5px; font-weight:700; padding:1px 7px; border-radius:6px; margin-left:6px; vertical-align:2px;}
+.tag.cu{background:var(--green2); color:var(--green);}
+.tag.fr{background:var(--sand); color:var(--gold);}
+.tag.nw{background:var(--clay2); color:var(--clay);}
+.late{color:var(--clay)!important; font-weight:700;}
+
+/* 붙은 막대 고르기 */
+.seg{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--paper);}
+.seg button{height:42px; font-size:14px; font-weight:600; border-right:1px solid var(--line); white-space:nowrap; color:var(--sub);}
+.seg button:last-child{border-right:0;}
+.seg button.on{background:var(--green); color:#fff;}
+.seg button.on.skip{background:var(--faint);}
+body.dark .seg button.on, body.dark .btn.main{color:#10201A;}
+
+/* 아래에서 올라오는 창 */
+.dim{position:fixed; inset:0; background:rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .2s; z-index:20;}
+.dim.on{opacity:1; pointer-events:auto;}
+.sheet{position:fixed; left:0; right:0; bottom:0; max-height:86vh; overflow:auto; background:var(--card); border-radius:18px 18px 0 0;
+  transform:translateY(105%); transition:transform .25s cubic-bezier(.2,.8,.2,1); z-index:21; padding:0 16px 24px;}
+.sheet.on{transform:translateY(0);}
+.grab{position:sticky; top:0; background:var(--card); padding:10px 0 6px; z-index:2;}
+.grab:before{content:""; display:block; width:44px; height:5px; border-radius:3px; background:var(--line); margin:0 auto;}
+.sheet h2{margin:6px 0 4px; font-size:20px;}
+.sheet .lead{color:var(--sub); margin:0 0 14px; font-size:14px;}
+.sheet h4{margin:18px 0 8px; font-size:14px; color:var(--sub); font-weight:600;}
+.calls{border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+.call{display:flex; justify-content:space-between; gap:10px; padding:11px 12px; border-bottom:1px solid var(--line); font-size:14px;}
+.call:last-child{border-bottom:0;}
+.call b{white-space:nowrap;}
+.kv{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.kv div{background:var(--paper); border-radius:10px; padding:10px;}
+.kv span{display:block; font-size:12px; color:var(--sub);}
+.kv b{display:block; text-align:right; font-size:20px;}
+.field{width:100%; height:44px; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink); padding:0 12px; font:inherit;}
+.field-row{display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:8px;}
+.btns{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px;}
+.diag{font-size:12.5px; color:var(--sub); background:var(--paper); border-radius:10px; padding:10px 12px; white-space:pre-wrap; word-break:break-all;}
+
+/* 처음 안내 */
+.steps{list-style:none; padding:0; margin:0; border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+.steps li{display:grid; grid-template-columns:28px 1fr; gap:10px; padding:13px 12px; border-bottom:1px solid var(--line);}
+.steps li:last-child{border-bottom:0;}
+.steps .ck{width:24px; height:24px; border-radius:7px; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:var(--faint);}
+.steps li.done .ck{background:var(--green); border-color:var(--green); color:#fff;}
+.steps li.now{background:var(--green2);}
+.steps b{display:block;}
+.steps p{margin:2px 0 8px; color:var(--sub); font-size:13.5px;}
+.steps .btn{height:38px; font-size:14px;}
+.guide{margin:0; padding:0; list-style:none; counter-reset:g;}
+.guide li{counter-increment:g; padding:3px 0 3px 26px; position:relative; font-size:14px;}
+.guide li:before{content:counter(g); position:absolute; left:0; top:5px; width:18px; height:18px; border-radius:5px; background:var(--sand); font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+.toast{position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:.25s; z-index:40; white-space:nowrap;}
+.toast.on{opacity:1; transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><div class="ball"></div><div><b>CALL·UP</b><small>통화 비서 시험판</small></div></div>
+  <button class="iconbtn" id="btnSet">설정</button>
+</header>
+
+<div id="permBox"></div>
+<div id="exBox"></div>
+
+<section class="stats" id="stats"></section>
+
+<section class="chart">
+  <h3><span>최근 7일 통화</span><span id="chartSum" class="num"></span></h3>
+  <div class="bars" id="bars"></div>
+  <div class="legend"><span><i style="background:var(--green)"></i>고객</span><span><i style="background:var(--green2)"></i>그 밖</span></div>
+</section>
+
+<details class="drawer" id="dCold">
+  <summary>연락이 끊긴 고객<span class="cnt num" id="cCold"></span></summary>
+  <div class="body" id="listCold"></div>
+</details>
+
+<details class="drawer" id="dNew">
+  <summary>아직 안 나눈 사람<span class="cnt num" id="cNew"></span></summary>
+  <div class="body" id="listNew"></div>
+</details>
+
+<details class="drawer" id="dAll">
+  <summary>사람별 통화<span class="cnt num" id="cAll"></span></summary>
+  <div class="body" id="listAll"></div>
+</details>
+
+<details class="drawer" id="dHelp">
+  <summary>이용 안내<span class="cnt"></span></summary>
+  <div class="body" style="padding:14px" id="helpBody"></div>
+</details>
+
+<div class="dim" id="dim"></div>
+
+<!-- 사람 한 명 -->
+<div class="sheet" id="shPerson"></div>
+
+<!-- 설정 -->
+<div class="sheet" id="shSet">
+  <div class="grab"></div>
+  <h2>설정</h2>
+  <p class="lead">바꾸면 바로 저장돼요.</p>
+
+  <h4>내 프로필</h4>
+  <input class="field" id="pfName" placeholder="이름 (예: 김지은 FC)" maxlength="20">
+  <div class="field-row"><input class="field" id="pfOrg" placeholder="소속 (예: 강남지점)" maxlength="20"></div>
+
+  <h4>이 시간보다 짧은 통화는 빼고 보기</h4>
+  <div class="seg" id="segMin"></div>
+  <div class="field-row" id="minCustom" style="display:none"><input class="field num" id="minInput" inputmode="numeric" placeholder="초 단위로 넣어 주세요"><button class="btn main" id="minSave">저장</button></div>
+
+  <h4>연락이 끊겼다고 보는 기간</h4>
+  <div class="seg" id="segCold"></div>
+
+  <h4>통화 기록 알림</h4>
+  <div class="seg" id="segNoti"></div>
+
+  <h4>화면</h4>
+  <div class="seg" id="segTheme"></div>
+
+  <h4>글자 크기</h4>
+  <div class="seg" id="segFont"></div>
+
+  <h4>예시 화면</h4>
+  <div class="seg" id="segEx"></div>
+
+  <h4>녹음 폴더 직접 넣기</h4>
+  <div class="field-row"><input class="field" id="folderKey" placeholder="폴더 이름 일부 (보통은 비워 두세요)"><button class="btn soft" id="folderSave">저장</button></div>
+
+  <h4>시험 결과</h4>
+  <div class="diag num" id="diag"></div>
+  <div class="btns"><button class="btn soft" id="btnScan">지금 다시 찾기</button><button class="btn main" id="btnCopy">시험 결과 복사</button></div>
+</div>
+
+<!-- 처음 안내 -->
+<div class="sheet" id="shStart">
+  <div class="grab"></div>
+  <h2>전화만 하면 기록돼요.</h2>
+  <p class="lead">세 가지만 켜 두면 끝이에요.<br>한 번만 하면 돼요.</p>
+  <ol class="steps" id="steps"></ol>
+  <div class="btns"><button class="btn soft" id="stLater">나중에 할게요</button><button class="btn main" id="stDone">다 했어요</button></div>
+</div>
+
+<!-- 나가기 -->
+<div class="sheet" id="shExit">
+  <div class="grab"></div>
+  <h2>콜업을 닫을까요?</h2>
+  <p class="lead">닫아도 통화 기록은 계속 쌓여요.</p>
+  <div class="btns"><button class="btn soft" id="exNo">더 볼게요</button><button class="btn main" id="exYes">닫기</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- 폰 다리 (브라우저 미리보기용 가짜 포함) ---------- */
+var N = window.CallupNative || (function(){
+  var mem = {}, flags = {};
+  return {
+    getCalls:function(){return "[]";},
+    getState:function(){return JSON.stringify({perm:true,notify:true,sdk:34,maker:"preview",model:"browser",lastScan:String(Date.now()),flags:flags,version:"0.1",systemDark:false});},
+    scanNow:function(){return 0;}, setFlag:function(n,t){ if(t) flags[n]=t; else delete flags[n]; },
+    getPref:function(k,d){return k in mem?mem[k]:d;}, setPref:function(k,v){mem[k]=v;},
+    requestAudio:function(){}, requestNotify:function(){}, openAppSettings:function(){}, openPhoneApp:function(){},
+    setDark:function(){}, exitApp:function(){}
+  };
+})();
+var $ = function(id){return document.getElementById(id);};
+var DAY = 86400000;
+
+function pref(k,d){ try{return N.getPref(k,d);}catch(e){return d;} }
+function setPref(k,v){ try{N.setPref(k,String(v));}catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function toast(t){ var el=$("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(function(){el.classList.remove("on");},1800); }
+function dur(sec){ sec=Math.round(sec); if(sec<60) return sec+"초"; var m=Math.floor(sec/60), s=sec%60; if(m>=60){ var h=Math.floor(m/60); m=m%60; return h+"시간"+(m?" "+m+"분":""); } return s?m+"분 "+s+"초":m+"분"; }
+function ago(ts){ var d=Math.floor((startOfDay(Date.now())-startOfDay(ts))/DAY); if(d<=0) return "오늘"; if(d===1) return "어제"; if(d<7) return d+"일 전"; if(d<35) return Math.floor(d/7)+"주 전"; return Math.floor(d/30)+"달 전"; }
+function startOfDay(t){ var d=new Date(t); d.setHours(0,0,0,0); return d.getTime(); }
+function when(ts){ var d=new Date(ts); var w="일월화수목금토"[d.getDay()]; return (d.getMonth()+1)+"월 "+d.getDate()+"일 ("+w+") "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+/* 받침에 맞는 조사 */
+function josa(w,a,b){ var c=w.charCodeAt(w.length-1); if(c<0xAC00||c>0xD7A3) return w+b; return w+(((c-0xAC00)%28)?a:b); }
+
+/* ---------- 예시 데이터 ---------- */
+function exampleCalls(){
+  var now=Date.now(), list=[], id=0;
+  var people=[["김미영",[0,2,6,13],[372,240,610,185]],["박성호",[1,8],[95,410]],["이수진",[0,3,9,16,24],[520,330,140,260,700]],
+    ["최현우",[27,40],[300,220]],["정다은",[33],[180]],["010-2384-5521",[4],[42]],["엄마",[0,1,3,5],[600,240,300,900]],["한지민",[2,5],[260,330]]];
+  people.forEach(function(p){ p[1].forEach(function(d,i){ list.push({id:"ex"+(id++),name:p[0],ts:now-d*DAY-(i*37+60)*60000,sec:p[2][i],number:/^[0-9-]+$/.test(p[0])}); }); });
+  return list;
+}
+var exampleFlags={"김미영":"customer","박성호":"customer","이수진":"customer","최현우":"customer","정다은":"customer","엄마":"skip","한지민":"friend"};
+
+/* ---------- 상태 ---------- */
+var S={calls:[],flags:{},state:{},example:false};
+function load(){
+  var real=[]; try{ real=JSON.parse(N.getCalls()||"[]"); }catch(e){}
+  try{ S.state=JSON.parse(N.getState()||"{}"); }catch(e){ S.state={}; }
+  var exPref=pref("example","auto");
+  S.example = exPref==="on" || (exPref==="auto" && real.length===0);
+  S.calls = S.example ? exampleCalls() : real;
+  S.flags = S.example ? exampleFlags : (S.state.flags||{});
+}
+function minSec(){ var v=parseInt(pref("minSec","30"),10); return isNaN(v)?30:v; }
+function coldDays(){ var v=parseInt(pref("coldDays","21"),10); return isNaN(v)?21:v; }
+function kind(name){ return S.flags[name]||""; }
+
+function groups(){
+  var m={}, ms=minSec();
+  S.calls.forEach(function(c){
+    if(c.sec<ms) return;
+    if(!m[c.name]) m[c.name]={name:c.name,calls:[],total:0,last:0};
+    var g=m[c.name]; g.calls.push(c); g.total+=c.sec; if(c.ts>g.last) g.last=c.ts;
+  });
+  return Object.keys(m).map(function(k){ var g=m[k]; g.calls.sort(function(a,b){return b.ts-a.ts;}); return g; })
+    .sort(function(a,b){return b.last-a.last;});
+}
+
+/* ---------- 그리기 ---------- */
+function render(){
+  load();
+  var dark = applyTheme();
+  try{ N.setDark(dark); }catch(e){}
+  document.body.classList.toggle("big", pref("font","normal")==="big");
+
+  // 권한 안내
+  var pb=$("permBox"), st=S.state;
+  if(!st.perm){
+    pb.innerHTML='<div class="notice"><p><b>녹음 파일 읽기가 꺼져 있어요.</b><br>켜야 통화가 자동으로 기록돼요.</p><div class="row"><button class="btn main" id="pbOn">켜기</button><button class="btn soft" id="pbSet">앱 설정 열기</button></div></div>';
+    $("pbOn").onclick=function(){ N.requestAudio(); };
+    $("pbSet").onclick=function(){ N.openAppSettings(); };
+  } else pb.innerHTML="";
+
+  // 예시 띠
+  var eb=$("exBox");
+  if(S.example){
+    eb.innerHTML='<div class="example"><span>예시 화면이에요.<br>통화하면 내 기록으로 바뀌어요.</span><button id="exOff">예시 없애기</button></div>';
+    $("exOff").onclick=function(){ setPref("example","off"); render(); toast("내 기록만 보여 드려요."); };
+  } else eb.innerHTML="";
+
+  var gs=groups(), today=startOfDay(Date.now()), cd=coldDays();
+  var todayCu=0, weekAll=0;
+  S.calls.forEach(function(c){ if(c.sec<minSec()) return; if(c.ts>=today && kind(c.name)==="customer") todayCu++; if(c.ts>=today-6*DAY) weekAll++; });
+  var cold=gs.filter(function(g){ return kind(g.name)==="customer" && (Date.now()-g.last)>cd*DAY; });
+  var fresh=gs.filter(function(g){ return !kind(g.name); });
+
+  $("stats").innerHTML=
+    '<div class="stat"><span>오늘 고객 통화</span><b class="num">'+todayCu+'<i>건</i></b></div>'+
+    '<div class="stat"><span>최근 7일 통화</span><b class="num">'+weekAll+'<i>건</i></b></div>'+
+    '<div class="stat'+(cold.length?' alert':'')+'"><span>끊긴 고객</span><b class="num">'+cold.length+'<i>명</i></b></div>';
+
+  drawBars();
+
+  $("cCold").textContent=cold.length+"명";
+  $("listCold").innerHTML = cold.length ? cold.map(row).join("") : '<div class="empty">'+cd+'일 넘게 연락 안 한 고객이 없어요.<br>잘하고 계세요.</div>';
+  $("cNew").textContent=fresh.length+"명";
+  $("listNew").innerHTML = fresh.length ? fresh.map(row).join("") : '<div class="empty">모두 나눴어요.</div>';
+  $("cAll").textContent=gs.length+"명";
+  $("listAll").innerHTML = gs.length ? gs.map(row).join("") : '<div class="empty">아직 기록된 통화가 없어요.<br>전화를 한 통 해 보세요.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll(".person"),function(b){ b.onclick=function(){ openPerson(b.getAttribute("data-n")); }; });
+  if(isOpen("shSet")) fillSettings();
+}
+function row(g){
+  var k=kind(g.name), tag = k==="customer"?'<span class="tag cu">고객</span>':k==="friend"?'<span class="tag fr">지인</span>':k==="skip"?'':'<span class="tag nw">새 사람</span>';
+  var late = k==="customer" && (Date.now()-g.last)>coldDays()*DAY;
+  return '<button class="person" data-n="'+esc(g.name)+'"><span class="n">'+esc(g.name)+tag+'</span><span class="r num">'+g.calls.length+'번</span>'+
+    '<span class="s'+(late?' late':'')+'">마지막 연락 '+ago(g.last)+'</span><span class="t num">'+dur(g.total)+'</span></button>';
+}
+function drawBars(){
+  var today=startOfDay(Date.now()), days=[], max=1, ms=minSec(), sum=0;
+  for(var i=6;i>=0;i--) days.push({t:today-i*DAY,all:0,cu:0});
+  S.calls.forEach(function(c){ if(c.sec<ms) return; var d=startOfDay(c.ts); days.forEach(function(x){ if(x.t===d){ x.all++; if(kind(c.name)==="customer") x.cu++; } }); });
+  days.forEach(function(x){ if(x.all>max) max=x.all; sum+=x.all; });
+  $("chartSum").textContent="모두 "+sum+"건";
+  $("bars").innerHTML=days.map(function(x,i){
+    var w="일월화수목금토"[new Date(x.t).getDay()];
+    var p = x.all? Math.round(x.cu/x.all*100):100;
+    return '<div class="bar'+(i===6?' today':'')+'"><span class="v num">'+(x.all||"")+'</span><div class="b c" data-h="'+Math.round(x.all/max*80)+'" style="--p:'+p+'%"></div><span class="d">'+(i===6?"오늘":w)+'</span></div>';
+  }).join("");
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".bar .b"),function(b){ b.style.height=b.getAttribute("data-h")+"px"; });
+  });});
+}
+
+/* ---------- 한 사람 창 ---------- */
+var curPerson=null;
+function openPerson(name){
+  curPerson=name;
+  var g=groups().filter(function(x){return x.name===name;})[0]; if(!g) return;
+  var k=kind(name), first=g.calls[g.calls.length-1].ts;
+  var avg=Math.round(g.total/g.calls.length);
+  var h='<div class="grab"></div><h2>'+esc(name)+'</h2><p class="lead">처음 기록 '+when(first).split(" (")[0]+' · 마지막 연락 '+ago(g.last)+'</p>'+
+    '<div class="kv"><div><span>통화</span><b class="num">'+g.calls.length+'번</b></div><div><span>모두</span><b class="num">'+dur(g.total)+'</b></div><div><span>한 번 평균</span><b class="num">'+dur(avg)+'</b></div></div>'+
+    '<h4>'+josa(name.length>8?"이 사람":name+" 님","은","는")+' 누구인가요?</h4>'+
+    '<div class="seg" id="segKind"><button data-k="customer">고객</button><button data-k="friend">가족·지인</button><button data-k="skip">빼고 보기</button></div>'+
+    '<h4>통화 기록</h4><div class="calls">'+g.calls.map(function(c){ return '<div class="call"><span>'+when(c.ts)+'</span><b class="num">'+dur(c.sec)+'</b></div>'; }).join("")+'</div>'+
+    (S.example?'<p class="lead" style="margin-top:12px">예시라서 바꿔도 저장되지 않아요.</p>':'');
+  $("shPerson").innerHTML=h;
+  Array.prototype.forEach.call($("segKind").children,function(b){
+    if(b.getAttribute("data-k")===k) b.classList.add("on");
+    if(b.getAttribute("data-k")==="skip") b.classList.add("skip");
+    b.onclick=function(){
+      var nk = b.classList.contains("on") ? "" : b.getAttribute("data-k");
+      if(!S.example){ N.setFlag(name,nk); }
+      else { if(nk) exampleFlags[name]=nk; else delete exampleFlags[name]; }
+      Array.prototype.forEach.call($("segKind").children,function(x){ x.classList.toggle("on", x===b && !!nk); });
+      toast(nk==="customer"?"고객으로 나눴어요.":nk==="friend"?"가족·지인으로 나눴어요.":nk==="skip"?"이제 빼고 보여 드려요.":"나누기를 풀었어요.");
+      render();
+    };
+  });
+  openSheet("shPerson");
+}
+
+/* ---------- 설정 ---------- */
+function seg(id,items,cur,fn){
+  var el=$(id); el.innerHTML=items.map(function(x){return '<button data-v="'+x[0]+'"'+(String(x[0])===String(cur)?' class="on"':'')+'>'+x[1]+'</button>';}).join("");
+  Array.prototype.forEach.call(el.children,function(b){ b.onclick=function(){ Array.prototype.forEach.call(el.children,function(x){x.classList.toggle("on",x===b);}); fn(b.getAttribute("data-v")); }; });
+}
+function fillSettings(){
+  $("pfName").value=pref("pfName",""); $("pfOrg").value=pref("pfOrg","");
+  var m=String(minSec()), preset=["0","30","60"].indexOf(m)>=0;
+  seg("segMin",[["0","다 보기"],["30","30초"],["60","1분"],["custom","직접 넣기"]], preset?m:"custom", function(v){
+    if(v==="custom"){ $("minCustom").style.display="grid"; $("minInput").focus(); return; }
+    $("minCustom").style.display="none"; setPref("minSec",v); N.setPref("minSec",v); render(); toast("저장했어요.");
+  });
+  $("minCustom").style.display = preset?"none":"grid"; if(!preset) $("minInput").value=m;
+  seg("segCold",[["14","2주"],["21","3주"],["30","한 달"],["60","두 달"]], String(coldDays()), function(v){ setPref("coldDays",v); render(); toast("저장했어요."); });
+  seg("segNoti",[["1","켜기"],["0","끄기"]], pref("notify","1"), function(v){ setPref("notify",v); if(v==="1" && !S.state.notify) N.requestNotify(); toast(v==="1"?"통화가 기록되면 알려 드려요.":"알림을 껐어요."); });
+  seg("segTheme",[["auto","폰 따라"],["light","밝게"],["dark","어둡게"]], pref("theme","auto"), function(v){ setPref("theme",v); render(); });
+  seg("segFont",[["normal","보통"],["big","크게"]], pref("font","normal"), function(v){ setPref("font",v); render(); });
+  seg("segEx",[["auto","기록 없을 때만"],["on","보기"],["off","안 보기"]], pref("example","auto"), function(v){ setPref("example",v); render(); });
+  $("folderKey").value=pref("folderKey","");
+  $("diag").textContent=diagText();
+}
+function diagText(){
+  var st=S.state, real=[]; try{ real=JSON.parse(N.getCalls()||"[]"); }catch(e){}
+  var adot=real.filter(function(c){return c.src==="adot";}).length;
+  var names=real.slice(-3).map(function(c){ return "· "+(c.file||c.name)+" ("+dur(c.sec)+")"; }).join("\n");
+  var folders={}; real.forEach(function(c){ folders[c.folder||"?"]=1; });
+  return "폰: "+(st.maker||"")+" "+(st.model||"")+" / 안드로이드 "+(st.sdk||"")+"\n"+
+    "앱: 시험판 "+(st.version||"")+"\n"+
+    "녹음 읽기: "+(st.perm?"켜짐":"꺼짐")+" / 알림: "+(st.notify?"켜짐":"꺼짐")+"\n"+
+    "기록된 통화: "+real.length+"건 (에이닷 "+adot+"건)\n"+
+    (st.firstImported?"처음 불러온 지난 30일: "+st.firstImported+"건\n":"")+
+    "마지막 확인: "+(st.lastScan&&st.lastScan!=="0"?when(+st.lastScan):"아직")+"\n"+
+    "찾은 폴더: "+(Object.keys(folders).join(", ")||"없음")+"\n"+
+    (names?"최근 파일:\n"+names+"\n":"")+
+    (st.lastError?"오류: "+st.lastError:"");
+}
+
+/* ---------- 처음 안내 ---------- */
+function drawSteps(){
+  var st=S.state, rec=pref("stRec","0")==="1";
+  var items=[
+    {done:rec, t:"갤럭시 통화 자동 녹음 켜기", p:"전화 앱 → 오른쪽 위 점 3개 → 설정 → 통화 녹음 → 통화 자동 녹음 켜기.\n에이닷 전화를 쓰시면 에이닷에서 자동 녹음을 켜 주세요.", b:"전화 앱 열기", f:function(){ setPref("stRec","1"); N.openPhoneApp(); }},
+    {done:!!st.perm, t:"녹음 파일 읽기 허용", p:"누구와, 언제, 몇 분 통화했는지만 읽어요.\n녹음 내용은 폰 밖으로 나가지 않아요.", b:"허용하기", f:function(){ N.requestAudio(); }},
+    {done:!!st.notify, t:"알림 허용", p:"통화가 기록되면 한 줄로 알려 드려요.", b:"허용하기", f:function(){ N.requestNotify(); }}
+  ];
+  var nowIdx=-1; items.forEach(function(x,i){ if(!x.done && nowIdx<0) nowIdx=i; });
+  $("steps").innerHTML=items.map(function(x,i){
+    return '<li class="'+(x.done?"done":"")+(i===nowIdx?" now":"")+'"><span class="ck">'+(x.done?"✓":(i+1))+'</span><div><b>'+x.t+'</b><p>'+x.p.replace(/\n/g,"<br>")+'</p>'+
+      (x.done?'':'<button class="btn '+(i===nowIdx?"main":"soft")+'" data-i="'+i+'">'+x.b+'</button>')+'</div></li>';
+  }).join("");
+  Array.prototype.forEach.call($("steps").querySelectorAll("button[data-i]"),function(b){ b.onclick=items[+b.getAttribute("data-i")].f; });
+}
+function helpHtml(){
+  return '<ol class="guide">'+
+    '<li>통화가 끝나면 콜업이 녹음 파일 이름을 보고 누구와, 언제, 몇 분 통화했는지 적어요.</li>'+
+    '<li>녹음 내용은 듣지 않고, 폰 밖으로 보내지도 않아요.</li>'+
+    '<li>처음 켜면 지난 30일 통화를 한 번에 불러와요.</li>'+
+    '<li>"아직 안 나눈 사람"에서 고객과 가족·지인을 나눠 주세요.<br>고객만 따로 세어 드려요.</li>'+
+    '<li>고객과 3주 넘게 연락이 없으면 "연락이 끊긴 고객"에 떠요.<br>기간은 설정에서 바꿀 수 있어요.</li>'+
+    '<li>짧은 확인 전화는 빼고 보여 드려요.<br>기준은 설정에서 바꿀 수 있어요.</li>'+
+    '</ol><div class="btns"><button class="btn soft" id="hStart">처음 안내 다시 보기</button><button class="btn main" id="hSet">설정</button></div>';
+}
+
+/* ---------- 창 열고 닫기 ---------- */
+var stack=[];
+function isOpen(id){ return stack.indexOf(id)>=0; }
+function openSheet(id){
+  if(isOpen(id)) return;
+  stack.push(id); $(id).classList.add("on"); $("dim").classList.add("on"); $(id).scrollTop=0;
+  if(id==="shSet") fillSettings();
+  if(id==="shStart") drawSteps();
+}
+function closeTop(){
+  var id=stack.pop(); if(!id) return false;
+  $(id).classList.remove("on"); $(id).style.transform="";
+  if(!stack.length) $("dim").classList.remove("on");
+  if(id==="shStart") setPref("onboarded","1");
+  return true;
+}
+$("dim").onclick=closeTop;
+/* 손가락으로 아래로 내리면 닫기 */
+Array.prototype.forEach.call(document.querySelectorAll(".sheet"),function(sh){
+  var y0=null, dy=0;
+  sh.addEventListener("touchstart",function(e){ if(sh.scrollTop>0) { y0=null; return; } y0=e.touches[0].clientY; dy=0; sh.style.transition="none"; },{passive:true});
+  sh.addEventListener("touchmove",function(e){ if(y0===null) return; dy=e.touches[0].clientY-y0; if(dy>0) sh.style.transform="translateY("+dy+"px)"; },{passive:true});
+  sh.addEventListener("touchend",function(){ sh.style.transition=""; if(y0!==null && dy>90 && stack[stack.length-1]===sh.id) closeTop(); else sh.style.transform=""; y0=null; });
+});
+/* 폰 뒤로가기 */
+window.onNativeBack=function(){
+  if(stack.length){ closeTop(); return true; }
+  var openD=Array.prototype.filter.call(document.querySelectorAll("details.drawer"),function(d){return d.open;});
+  if(openD.length){ openD.forEach(function(d){d.open=false;}); window.scrollTo(0,0); return true; }
+  openSheet("shExit"); return true;
+};
+window.onNativeRefresh=function(){ render(); if(isOpen("shStart")) drawSteps(); };
+
+/* ---------- 버튼 ---------- */
+$("btnSet").onclick=function(){ openSheet("shSet"); };
+$("exNo").onclick=closeTop;
+$("exYes").onclick=function(){ N.exitApp(); };
+$("stLater").onclick=closeTop;
+$("stDone").onclick=function(){ closeTop(); toast("이제 전화만 하시면 돼요."); };
+$("pfName").onchange=function(){ setPref("pfName",this.value.trim()); toast("저장했어요."); };
+$("pfOrg").onchange=function(){ setPref("pfOrg",this.value.trim()); toast("저장했어요."); };
+$("minSave").onclick=function(){ var v=parseInt($("minInput").value,10); if(isNaN(v)||v<0||v>3600){ toast("0에서 3600 사이로 넣어 주세요."); return; } setPref("minSec",v); render(); toast("저장했어요."); };
+$("folderSave").onclick=function(){ setPref("folderKey",$("folderKey").value.trim()); var n=N.scanNow(); render(); toast(n?"통화 "+n+"건을 더 찾았어요.":"저장했어요."); };
+$("btnScan").onclick=function(){ var n=N.scanNow(); render(); toast(n?"통화 "+n+"건을 새로 찾았어요.":"새 통화가 없어요."); };
+$("btnCopy").onclick=function(){
+  var t=diagText();
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){toast("복사했어요. 대화창에 붙여 넣어 주세요.");},fallback); } else fallback();
+  function fallback(){ var a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy"); toast("복사했어요. 대화창에 붙여 넣어 주세요.");}catch(e){} a.remove(); }
+};
+$("helpBody").innerHTML=helpHtml();
+$("hStart").onclick=function(){ openSheet("shStart"); };
+$("hSet").onclick=function(){ openSheet("shSet"); };
+
+function applyTheme(){
+  var t=pref("theme","auto"), dark = t==="dark" || (t==="auto" && !!S.state.systemDark);
+  document.body.classList.toggle("dark",dark); return dark;
+}
+
+/* 시작: 서랍은 모두 닫힌 채로 */
+Array.prototype.forEach.call(document.querySelectorAll("details.drawer"),function(d){d.open=false;});
+render();
+if(pref("onboarded","0")!=="1") setTimeout(function(){ openSheet("shStart"); },350);
+})();
+</script>
+</body>
+</html>
