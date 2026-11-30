@@ -33,6 +33,8 @@ header{display:flex; align-items:center; justify-content:space-between; padding:
 .ball:after{right:3px; border-right:0; border-radius:50% 0 0 50%;}
 .brand b{font-size:19px; letter-spacing:.06em; font-weight:800;}
 .brand small{display:block; color:var(--sub); font-size:12px; letter-spacing:0; font-weight:500; margin-top:-2px;}
+.backbtn{width:34px; height:38px; flex:none; position:relative;}
+.backbtn:before{content:""; position:absolute; left:12px; top:14px; width:11px; height:11px; border-left:2.4px solid var(--ink); border-bottom:2.4px solid var(--ink); transform:rotate(45deg);}
 .iconbtn{height:38px; padding:0 14px; border-radius:10px; background:var(--card); border:1px solid var(--line); font-size:14px; font-weight:600;}
 
 /* 알림 띠 */
@@ -201,7 +203,7 @@ body.diari .sheet{border-radius:22px 22px 0 0;}
 <body>
 
 <header>
-  <div class="brand" id="brand"></div>
+  <div style="display:flex;align-items:center;gap:6px;min-width:0"><button class="backbtn" id="btnBack" aria-label="다이아리로 돌아가기" style="display:none"></button><div class="brand" id="brand"></div></div>
   <button class="iconbtn" id="btnSet">설정</button>
 </header>
 
@@ -276,12 +278,14 @@ body.diari .sheet{border-radius:22px 22px 0 0;}
   <h4>이름에 이 말이 있으면 빼고 보기</h4>
   <div class="field-row"><input class="field" id="kwSkip" placeholder="쉼표로 나눠 넣어 주세요"><button class="btn soft" id="kwSkipSave">저장</button></div>
 
+  <div id="appOnly">
   <h4>녹음 폴더 직접 넣기</h4>
   <div class="field-row"><input class="field" id="folderKey" placeholder="폴더 이름 일부 (보통은 비워 두세요)"><button class="btn soft" id="folderSave">저장</button></div>
 
   <h4>시험 결과</h4>
   <div class="diag num" id="diag"></div>
   <div class="btns"><button class="btn soft" id="btnScan">지금 다시 찾기</button><button class="btn main" id="btnCopy">시험 결과 복사</button></div>
+  </div>
 </div>
 
 <!-- 처음 안내 -->
@@ -318,6 +322,8 @@ body.diari .sheet{border-radius:22px 22px 0 0;}
 (function(){
 "use strict";
 /* ---------- 폰 다리 (브라우저 미리보기용 가짜 포함) ---------- */
+var IN_APP = !!window.CallupNative;
+var ON_WEB = /^https?:/.test(location.protocol);
 var N = window.CallupNative || (function(){
   var mem = {}, flags = {};
   return {
@@ -399,7 +405,13 @@ function render(){
 
   // 권한 안내
   var pb=$("permBox"), st=S.state;
-  if(!st.perm){
+  if(!IN_APP){
+    var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    pb.innerHTML = ios
+      ? '<div class="notice"><p><b>전화만 하면 쌓이는 기록은 안드로이드 폰에서 돼요.</b><br>아이폰은 다른 앱이 통화 녹음을 읽을 수 없게 막아 두었어요.<br>지금은 예시로 보여 드려요.</p></div>'
+      : '<div class="notice"><p><b>다이아리 앱을 받으면 전화만 해도 여기에 쌓여요.</b><br>누구와, 언제, 몇 분 통화했는지 알아서 적어 드려요.</p><div class="row"><a class="btn main" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="'+APK_URL+'">앱 받기</a><button class="btn soft" id="pbHow">까는 법</button></div></div>';
+    if($("pbHow")) $("pbHow").onclick=function(){ $("dHelp").open=true; $("dHelp").scrollIntoView({behavior:"smooth"}); };
+  } else if(!st.perm){
     pb.innerHTML='<div class="notice"><p><b>녹음 파일 읽기가 꺼져 있어요.</b><br>켜야 통화가 자동으로 기록돼요.</p><div class="row"><button class="btn main" id="pbOn">켜기</button><button class="btn soft" id="pbSet">앱 설정 열기</button></div></div>';
     $("pbOn").onclick=function(){ N.requestAudio(); };
     $("pbSet").onclick=function(){ N.openAppSettings(); };
@@ -560,6 +572,7 @@ function fillSettings(){
   seg("segTheme",[["auto","폰 따라"],["light","밝게"],["dark","어둡게"]], pref("theme","auto"), function(v){ setPref("theme",v); render(); });
   seg("segFont",[["normal","보통"],["big","크게"]], pref("font","normal"), function(v){ setPref("font",v); render(); });
   seg("segEx",[["auto","기록 없을 때만"],["on","보기"],["off","안 보기"]], pref("example","auto"), function(v){ setPref("example",v); render(); });
+  $("appOnly").style.display = IN_APP ? "" : "none";
   $("folderKey").value=pref("folderKey","");
   $("kwCust").value=pref("kwCust",KW_CUST_DEF); $("kwSkip").value=pref("kwSkip",KW_SKIP_DEF);
   $("diag").textContent=diagText();
@@ -604,6 +617,7 @@ function helpHtml(){
     '<li>나머지는 "아직 안 나눈 사람"에서 넘기며 나누기를 눌러 주세요.<br>오른쪽으로 밀면 고객, 왼쪽은 가족·지인, 위는 빼기예요.</li>'+
     '<li>고객과 3주 넘게 연락이 없으면 "연락이 끊긴 고객"에 떠요.<br>기간은 설정에서 바꿀 수 있어요.</li>'+
     '<li>짧은 확인 전화는 빼고 보여 드려요.<br>기준은 설정에서 바꿀 수 있어요.</li>'+
+    (IN_APP?'':'<li>앱 까는 법: "앱 받기"를 누르고, 받은 파일을 눌러 설치해 주세요.<br>"출처를 알 수 없는 앱" 창이 뜨면 "이 출처 허용"을 켜 주세요.<br>설치가 막히면 설정 → 보안 → 자동 차단을 잠깐 꺼 주세요.</li>')+
     '</ol><div class="btns"><button class="btn soft" id="hStart">처음 안내 다시 보기</button><button class="btn main" id="hSet">설정</button></div>';
 }
 
@@ -637,6 +651,7 @@ window.onNativeBack=function(){
   if(stack.length){ closeTop(); return true; }
   var openD=Array.prototype.filter.call(document.querySelectorAll("details.drawer"),function(d){return d.open;});
   if(openD.length){ openD.forEach(function(d){d.open=false;}); window.scrollTo(0,0); return true; }
+  if(ON_WEB){ location.href="./"; return true; }
   openSheet("shExit"); return true;
 };
 window.onNativeRefresh=function(){ render(); if(isOpen("shStart")) drawSteps(); };
@@ -659,10 +674,12 @@ $("btnCopy").onclick=function(){
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){toast("복사했어요. 대화창에 붙여 넣어 주세요.");},fallback); } else fallback();
   function fallback(){ var a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand("copy"); toast("복사했어요. 대화창에 붙여 넣어 주세요.");}catch(e){} a.remove(); }
 };
+var APK_URL="https://github.com/ynklife5946-collab/azi-vision/releases/download/callup-android-latest/diari.apk";
 var BRAND=(function(){ try{ return JSON.parse(N.getState()).brand||"diari"; }catch(e){ return "diari"; } })();
 if(/[?&]brand=callup/.test(location.search)) BRAND="callup";
 var BRAND_NAME = BRAND==="callup" ? "콜업" : "다이아리";
 setBrand();
+if(ON_WEB){ $("btnBack").style.display="block"; $("btnBack").onclick=function(){ location.href="./"; }; }
 $("helpBody").innerHTML=helpHtml();
 $("hStart").onclick=function(){ openSheet("shStart"); };
 $("hSet").onclick=function(){ openSheet("shSet"); };
@@ -687,7 +704,7 @@ function setBrand(){
 /* 시작: 서랍은 모두 닫힌 채로 */
 Array.prototype.forEach.call(document.querySelectorAll("details.drawer"),function(d){d.open=false;});
 render();
-if(pref("onboarded","0")!=="1") setTimeout(function(){ openSheet("shStart"); },350);
+if(IN_APP && pref("onboarded","0")!=="1") setTimeout(function(){ openSheet("shStart"); },350);
 })();
 </script>
 </body>
