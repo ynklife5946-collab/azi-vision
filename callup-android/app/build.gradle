@@ -16,7 +16,7 @@ android {
 
     buildFeatures { buildConfig true }
 
-    // 코드 하나로 두 앱을 만든다 — 다이아리(여성 FC), 콜업(야구 테마)
+    // 코드 하나로 여러 앱을 만든다 — 다이아리(여성 FC), 콜업(야구 테마), STOREY(개인 비서)
     flavorDimensions 'brand'
     productFlavors {
         diari {
@@ -30,6 +30,12 @@ android {
             applicationId 'com.azivision.diariteam'
             buildConfigField 'String', 'BRAND', '"diari"'
             buildConfigField 'String', 'HOME_URL', '"https://diari-team.azi-vision.com/"'
+        }
+        storey {
+            dimension 'brand'
+            applicationId 'com.azivision.storey'
+            buildConfigField 'String', 'BRAND', '"storey"'
+            buildConfigField 'String', 'HOME_URL', '"https://storey.azi-vision.com/"'
         }
         callup {
             dimension 'brand'

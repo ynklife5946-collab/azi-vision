@@ -28,7 +28,7 @@ jobs:
       - name: Build APK
         run: |
           set -o pipefail
-          gradle -p callup-android assembleDiariRelease assembleDiariteamRelease assembleCallupRelease --no-daemon 2>&1 | tee build-log.txt
+          gradle -p callup-android assembleDiariRelease assembleDiariteamRelease assembleCallupRelease assembleStoreyRelease --no-daemon 2>&1 | tee build-log.txt
 
       - name: Publish build log
         if: always()
@@ -44,6 +44,7 @@ jobs:
           cp callup-android/app/build/outputs/apk/diari/release/app-diari-release.apk diari.apk
           cp callup-android/app/build/outputs/apk/callup/release/app-callup-release.apk callup.apk
           cp callup-android/app/build/outputs/apk/diariteam/release/app-diariteam-release.apk diari-team.apk
+          cp callup-android/app/build/outputs/apk/storey/release/app-storey-release.apk storey.apk
 
       - name: Publish download link
         uses: softprops/action-gh-release@v2
@@ -55,6 +56,8 @@ jobs:
             diari.apk
             diari-team.apk
             callup.apk
+            storey.apk
           body: |
             다이아리: https://github.com/${{ github.repository }}/releases/download/callup-android-latest/diari.apk
             콜업: https://github.com/${{ github.repository }}/releases/download/callup-android-latest/callup.apk
+            STOREY: https://github.com/${{ github.repository }}/releases/download/callup-android-latest/storey.apk

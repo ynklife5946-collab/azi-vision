@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">STOREY</string>
+    <color name="paper">#F2F4F6</color>
+    <color name="ink">#191F28</color>
+    <color name="green">#3182F6</color>
+</resources>
