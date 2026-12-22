@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.azivision.ringtime'
+    compileSdk 34
+    defaultConfig { applicationId 'com.azivision.ringtime'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+    // 서명은 여기서 하지 않는다. 열쇠를 공개 저장소에 두지 않으려고 따로 서명한다.
+    buildTypes { release { minifyEnabled false } }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

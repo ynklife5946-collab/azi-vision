@@ -1,0 +1,31 @@
+name: ringtime-android
+on:
+  push:
+    branches: [ringtime-android]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle -p ringtime-android assembleRelease --no-daemon 2>&1 | tee build-log.txt
+          cp ringtime-android/app/build/outputs/apk/release/app-release-unsigned.apk ringtime-unsigned.apk
+          cp "$(ls -d $ANDROID_HOME/build-tools/3*/ | sort -V | tail -1)lib/apksigner.jar" apksigner.jar
+      - uses: softprops/action-gh-release@v2
+        if: always()
+        with:
+          tag_name: ringtime-android-build
+          name: RINGTIME 앱 만들기 중간 파일 (설치용 아님)
+          prerelease: true
+          files: |
+            build-log.txt
+            ringtime-unsigned.apk
+            apksigner.jar
