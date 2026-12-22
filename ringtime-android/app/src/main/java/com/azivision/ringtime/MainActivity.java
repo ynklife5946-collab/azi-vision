@@ -32,6 +32,7 @@ import android.webkit.WebViewClient;
 import org.json.JSONArray;
 
 import java.io.ByteArrayOutputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 
@@ -228,7 +229,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int ver() {
-            return 3;
+            return 4;
         }
 
         /** 화면이 계산한 시간표를 폰에 맡긴다. 알림과 위젯이 이것만 본다 */
@@ -323,6 +324,21 @@ public class MainActivity extends Activity {
             if (ours) startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null));
         }
 
+        /** 화면이 그린 내 시계 그림을 보내기 창으로 넘긴다 */
+        @JavascriptInterface
+        public void shareImg(String b64, String t) {
+            if (!ours) return;
+            try (FileOutputStream o = new FileOutputStream(ShareFile.file(MainActivity.this))) {
+                o.write(Base64.decode(b64, Base64.DEFAULT));
+            } catch (Exception e) {
+                return;
+            }
+            Intent i = new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, ShareFile.URI)
+                    .putExtra(Intent.EXTRA_TEXT, t).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(ClipData.newRawUri("RINGTIME", ShareFile.URI));
+            startActivity(Intent.createChooser(i, null));
+        }
+
         @JavascriptInterface
         public void copy(String t) {
             if (ours) ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("RINGTIME", t));
@@ -332,7 +348,7 @@ public class MainActivity extends Activity {
         public void dark(boolean on) {
             if (!ours) return;
             runOnUiThread(() -> {
-                int c = on ? 0xFF121517 : 0xFFF4F6F7;
+                int c = on ? 0xFF121517 : 0xFFEEF2F7;
                 getWindow().setStatusBarColor(c);
                 getWindow().setNavigationBarColor(on ? 0xFF1B2023 : 0xFFFFFFFF);
                 getWindow().getDecorView().setSystemUiVisibility(on ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);

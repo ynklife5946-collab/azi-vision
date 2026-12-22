@@ -34,7 +34,14 @@ public class Widget extends AppWidgetProvider {
             Calendar t = Calendar.getInstance();
             top = "오늘은 여기까지예요";
             name = "내일 다시 알려 드려요";
-            if (t.get(Calendar.HOUR_OF_DAY) < 9) {
+            JSONObject night = plan.optJSONObject("nt");
+            int h = t.get(Calendar.HOUR_OF_DAY);
+            if (night != null && (h > 20 || h < 5)) {
+                top = "밤에 자주 통화했어요";
+                name = night.getString("n");
+                tel = night.getString("t");
+                from = -1;
+            } else if (h < 9) {
                 t.set(Calendar.HOUR_OF_DAY, 9);
                 from = Tick.slot(t);
             }

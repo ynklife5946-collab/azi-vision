@@ -22,6 +22,7 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <provider android:name=".ShareFile" android:authorities="com.azivision.ringtime.share" android:exported="false" android:grantUriPermissions="true"/>
         <service android:name=".TickJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
         <receiver android:name=".Widget" android:exported="false" android:label="RINGTIME 지금 전화하기 좋은 사람">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>

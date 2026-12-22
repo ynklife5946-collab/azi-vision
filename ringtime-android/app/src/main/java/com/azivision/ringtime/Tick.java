@@ -63,7 +63,7 @@ final class Tick {
     }
 
     static String hour(int h) {
-        return h < 12 ? "오전 " + h + "시" : "오후 " + (h == 12 ? 12 : h - 12) + "시";
+        return h == 0 ? "밤 12시" : h == 12 ? "낮 12시" : h < 12 ? "오전 " + h + "시" : "오후 " + (h - 12) + "시";
     }
 
     static PendingIntent dial(Context c, String tel) {
