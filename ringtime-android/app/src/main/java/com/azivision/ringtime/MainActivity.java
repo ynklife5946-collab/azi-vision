@@ -10,11 +10,15 @@ import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.ContactsContract.PhoneLookup;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -34,7 +38,7 @@ import java.util.ArrayList;
 /** RINGTIME 화면을 담고, 허락받은 통화 기록만 그 화면에 넘긴다. 어디로도 보내지 않는다. */
 public class MainActivity extends Activity {
     private static final String HOST = "ringtime.azi-vision.com", HOME = "https://" + HOST + "/";
-    private static final int REQ_LOG = 1, REQ_FILE = 2, REQ_NOTI = 3, MAX_SHARE = 12_000_000;
+    private static final int REQ_LOG = 1, REQ_FILE = 2, REQ_NOTI = 3, REQ_PHOTO = 4, MAX_SHARE = 12_000_000;
     private WebView web;
     private volatile boolean ours;
     private ValueCallback<Uri[]> fileCb;
@@ -108,6 +112,7 @@ public class MainActivity extends Activity {
         String s = u.getScheme();
         try {
             if ("tel".equals(s)) startActivity(new Intent(Intent.ACTION_DIAL, u));
+            else if ("sms".equals(s)) startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + u.getSchemeSpecificPart())));
             else if ("https".equals(s) || "mailto".equals(s)) startActivity(new Intent(Intent.ACTION_VIEW, u));
         } catch (ActivityNotFoundException ignored) {
         }
@@ -178,6 +183,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] p, int[] g) {
         super.onRequestPermissionsResult(req, p, g);
+        if (req == REQ_PHOTO) js("window.rtPhoto&&rtPhoto()");
         if (req == REQ_NOTI) js("window.rtNoti&&rtNoti()");
         if (req == REQ_LOG) js("window.rtSync&&rtSync(1)");
     }
@@ -222,7 +228,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int ver() {
-            return 2;
+            return 3;
         }
 
         /** 화면이 계산한 시간표를 폰에 맡긴다. 알림과 위젯이 이것만 본다 */
@@ -249,6 +255,50 @@ public class MainActivity extends Activity {
                     requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTI);
                 } else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
             });
+        }
+
+        @JavascriptInterface
+        public boolean photoOk() {
+            return ours && checkSelfPermission(Manifest.permission.READ_CONTACTS) == 0;
+        }
+
+        @JavascriptInterface
+        public void askPhoto() {
+            if (!ours) return;
+            runOnUiThread(() -> {
+                boolean asked = getPreferences(0).getBoolean("askedPhoto", false);
+                if (asked && !photoOk() && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)) {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                    return;
+                }
+                getPreferences(0).edit().putBoolean("askedPhoto", true).apply();
+                requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, REQ_PHOTO);
+            });
+        }
+
+        /** 그 번호의 연락처 사진만 작게 줄여 넘긴다. 없으면 빈 글자 */
+        @JavascriptInterface
+        public String photo(String tel) {
+            if (!photoOk()) return "";
+            String uri = null;
+            try (Cursor c = getContentResolver().query(Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(tel)),
+                    new String[]{PhoneLookup.PHOTO_URI}, null, null, null)) {
+                while (c != null && uri == null && c.moveToNext()) uri = c.getString(0);
+            } catch (Exception ignored) {
+            }
+            if (uri == null) return "";
+            try (InputStream in = getContentResolver().openInputStream(Uri.parse(uri))) {
+                Bitmap b = BitmapFactory.decodeStream(in);
+                if (b == null) return "";
+                int s = Math.min(b.getWidth(), b.getHeight());
+                Bitmap q = Bitmap.createBitmap(b, (b.getWidth() - s) / 2, (b.getHeight() - s) / 2, s, s);
+                if (s > 320) q = Bitmap.createScaledBitmap(q, 320, 320, true);
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                q.compress(Bitmap.CompressFormat.JPEG, 86, o);
+                return "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
         }
 
         /** 홈 화면에 위젯 놓기. 못 하는 폰이면 false */
@@ -284,7 +334,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 int c = on ? 0xFF121517 : 0xFFF4F6F7;
                 getWindow().setStatusBarColor(c);
-                getWindow().setNavigationBarColor(c);
+                getWindow().setNavigationBarColor(on ? 0xFF1B2023 : 0xFFFFFFFF);
                 getWindow().getDecorView().setSystemUiVisibility(on ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
             });
         }
