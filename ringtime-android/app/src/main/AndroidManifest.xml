@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.READ_CALL_LOG"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <application android:label="RINGTIME" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
         android:allowBackup="false" android:usesCleartextTraffic="false" android:supportsRtl="true">
@@ -19,5 +21,10 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <service android:name=".TickJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <receiver android:name=".Widget" android:exported="false" android:label="RINGTIME 지금 전화하기 좋은 사람">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
+        </receiver>
     </application>
 </manifest>

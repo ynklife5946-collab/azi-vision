@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/box" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_bg" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="18dp" android:paddingTop="6dp" android:paddingRight="10dp" android:paddingBottom="6dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/top" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:singleLine="true" android:text="RINGTIME" android:textColor="#5C6963" android:textSize="13sp"/>
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:singleLine="true" android:text="앱을 한 번 열어 주세요" android:textColor="#17211D" android:textSize="18sp" android:textStyle="bold"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/call" android:layout_width="44dp" android:layout_height="44dp" android:layout_marginLeft="8dp" android:background="@drawable/w_call" android:contentDescription="전화" android:padding="11dp" android:src="@drawable/ic_call" android:visibility="gone"/>
+</LinearLayout>

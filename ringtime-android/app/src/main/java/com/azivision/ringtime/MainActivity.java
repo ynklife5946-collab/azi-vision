@@ -3,15 +3,16 @@ package com.azivision.ringtime;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.CallLog;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.view.View;
@@ -33,7 +34,7 @@ import java.util.ArrayList;
 /** RINGTIME 화면을 담고, 허락받은 통화 기록만 그 화면에 넘긴다. 어디로도 보내지 않는다. */
 public class MainActivity extends Activity {
     private static final String HOST = "ringtime.azi-vision.com", HOME = "https://" + HOST + "/";
-    private static final int REQ_LOG = 1, REQ_FILE = 2, MAX_SHARE = 12_000_000;
+    private static final int REQ_LOG = 1, REQ_FILE = 2, REQ_NOTI = 3, MAX_SHARE = 12_000_000;
     private WebView web;
     private volatile boolean ours;
     private ValueCallback<Uri[]> fileCb;
@@ -90,6 +91,12 @@ public class MainActivity extends Activity {
                     return false;
                 }
                 return true;
+            }
+        });
+        web.setDownloadListener((url, ua, d, m, n) -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException ignored) {
             }
         });
         setContentView(web);
@@ -171,6 +178,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] p, int[] g) {
         super.onRequestPermissionsResult(req, p, g);
+        if (req == REQ_NOTI) js("window.rtNoti&&rtNoti()");
         if (req == REQ_LOG) js("window.rtSync&&rtSync(1)");
     }
 
@@ -206,21 +214,48 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** 내가 건 전화만: [이름, 번호, 시각, 통화 초] */
+        /** 최근 1년 통화: [이름, 번호, 시각, 통화 초, 종류(1 받음 2 검 3 부재중 5 거절)] */
         @JavascriptInterface
-        public String calls() {
-            JSONArray a = new JSONArray();
-            if (!perm()) return "[]";
-            String[] col = {CallLog.Calls.CACHED_NAME, CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.DURATION};
-            long from = System.currentTimeMillis() - 365L * 86400000L;
-            try (Cursor c = getContentResolver().query(CallLog.Calls.CONTENT_URI, col,
-                    CallLog.Calls.TYPE + "=" + CallLog.Calls.OUTGOING_TYPE + " AND " + CallLog.Calls.DATE + ">" + from,
-                    null, CallLog.Calls.DATE + " DESC")) {
-                while (c != null && c.moveToNext() && a.length() < 20000)
-                    a.put(new JSONArray().put(c.isNull(0) ? "" : c.getString(0)).put(c.isNull(1) ? "" : c.getString(1)).put(c.getLong(2)).put(c.getLong(3)));
-            } catch (Exception ignored) {
-            }
-            return a.toString();
+        public String log() {
+            return ours ? Tick.log(MainActivity.this, System.currentTimeMillis() - 365L * 86400000L).toString() : "[]";
+        }
+
+        @JavascriptInterface
+        public int ver() {
+            return 2;
+        }
+
+        /** 화면이 계산한 시간표를 폰에 맡긴다. 알림과 위젯이 이것만 본다 */
+        @JavascriptInterface
+        public void plan(String json) {
+            if (!ours) return;
+            Tick.prefs(MainActivity.this).edit().putString("plan", json).apply();
+            Tick.schedule(MainActivity.this);
+            Widget.draw(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public boolean noti() {
+            return Tick.canNotify(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void askNoti() {
+            if (!ours) return;
+            runOnUiThread(() -> {
+                boolean asked = getPreferences(0).getBoolean("askedNoti", false);
+                if (Build.VERSION.SDK_INT >= 33 && (!asked || shouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS"))) {
+                    getPreferences(0).edit().putBoolean("askedNoti", true).apply();
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTI);
+                } else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            });
+        }
+
+        /** 홈 화면에 위젯 놓기. 못 하는 폰이면 false */
+        @JavascriptInterface
+        public boolean pin() {
+            AppWidgetManager m = getSystemService(AppWidgetManager.class);
+            return ours && m != null && m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(new ComponentName(MainActivity.this, Widget.class), null, null);
         }
 
         @JavascriptInterface
